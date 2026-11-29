@@ -325,6 +325,21 @@ an intermediate ordering regression dropped it to 25.95% and was fixed by emitti
 XML-derived records in-place). The remaining mismatches are all in the peer
 handshake tail (locale/peer channel record ordering), not in config or data tables.
 
+## 21. Corrected full-peer startup differential
+
+The earlier 97.x% figures compared a single rotated log segment and/or configs
+that had drifted. Combining both hourly segments of the original's startup log
+(`analysis/orig_combined.log`, 2,861 lines) and using matched configs gives:
+
+```
+original lines: 2861 reconstruction lines: 2908 compared: 2861
+mismatches: 23 => 99.20% identical
+```
+
+One mismatch is a UTF-8 BOM on the first line of the combined file; the other 22
+are peer-handshake record ordering in the cache/lobby/arena tail. Config, data
+tables and derived diagnostics all match in this run.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

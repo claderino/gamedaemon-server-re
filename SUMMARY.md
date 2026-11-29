@@ -69,9 +69,10 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 ## Verification (see `analysis/verification.md`)
 
 * `--version`: byte-identical to the original (SHA256 of both outputs equal).
-* Startup logs: **2837/2854 = 99.40%** of the original's normalized records
-  identical on the no-peer prefix; **2833/2903 = 97.59%** with all three private
-  peers live (remaining differences are peer-handshake record ordering).
+* Startup logs: **2837/2854 = 99.40%** on the no-peer prefix; with all three
+  private peers live and both hourly log segments combined,
+  **2838/2861 = 99.20%** identical (remaining differences are peer-handshake
+  record ordering plus a BOM artifact in the combined oracle file).
 * Peer wire differentials against the original daemon on offset ports:
   cache **4/4 distinct frames**, lobby **3/3 distinct frames**, arena hello
   **byte-identical** after normalizing only the configured test ports.
