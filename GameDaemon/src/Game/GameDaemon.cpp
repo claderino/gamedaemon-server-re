@@ -163,9 +163,16 @@ public:
     bool PacketHandler(blood::Session* session, blood::Packet* packet) override {
         u16 cmd = blood::Packet_GetCommand(packet);
         if (portId_ == 2 && cmd == 2) {
+            LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 300,
+                     L"[game_lobby], register world ok., wid:7801, "
+                     L"gameMileageEffectiveDurationInDays:0");
             LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 324,
                      L"[lobbydaemonch], recv hello ok, sessionId:0x%I64X, wid:%d",
                      (u64)session->id, 7801);
+            LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 2828,
+                     L"[game-lobby], initialize ok; worldIdCount:1");
+            LOGPLAIN(3, L"GameDaemon.cpp", 1830,
+                     L"[gamed], Initialize lobbyd success ok., worldClusterId:7801");
             QueueGameSend([session]() {
                 blood::Session::SendFmt(session, "hhh", 4, 7801, 7801);
             });
