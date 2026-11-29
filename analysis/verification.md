@@ -245,6 +245,26 @@ The original's reward pointers are run-time addresses; the reconstruction emits
 zero placeholders for those three volatile fields, while id, alias and the
 derived `achievement_register` key match the original exactly.
 
+## 14. Byte-identical arena peer hello
+
+With a controlled fake arena-lobby peer listening on an offset port, the original
+GameDaemon's game->arena hello was captured:
+
+```
+2a0001002200000038000000791e00000000ac1156c2b4c3ac1156c2c5ea204e00009001000000000000
+```
+
+The reconstruction emits the same frame with its configured public/arena ports:
+
+```
+2a0001002200000038000000791e00000000ac1156c23485ac1156c245ac204e00009001000000000000
+normalized (ports zeroed): identical
+ARENA WIRE DIFFERENTIAL PASS
+```
+
+All three peer protocols — cache, lobby and arena — now have byte-identical frame
+differentials against the original daemon.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

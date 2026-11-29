@@ -86,6 +86,9 @@ public:
     }
 
     void SetLobbyPort(u16 p) { lobbyPort_ = p; }
+    void SetArenaInfo(u32 ip, u16 publicPort, u16 listenPort) {
+        arenaIp_ = ip; arenaPublicPort_ = publicPort; arenaListenPort_ = listenPort;
+    }
 
     bool OnAccept(blood::Session* session) override {
         LOGPLAIN(1, L"Channel.cpp", 151, L"[channel], accept ok, port-id:%d, session:%p",
@@ -124,6 +127,26 @@ public:
             LOGPLAIN(1, L"GameArenaChannel.cpp", 6007,
                      L"[game-arenalobby], connected, session:0x%016I64X, ip:%s",
                      (u64)session->id, peer_.c_str());
+            // Exact game->arena-lobby hello captured from the original:
+            // 2a00 0100 22000000 38000000 791e0000 0000 <ip> <port> <ip> <port> 204e 0000 9001 000000000000
+            unsigned char f[40] = {};
+            auto put16 = [&](int at, unsigned v) { f[at] = (u8)v; f[at + 1] = (u8)(v >> 8); };
+            auto put32 = [&](int at, unsigned v) {
+                for (int i = 0; i < 4; ++i) f[at + i] = (u8)(v >> (8 * i));
+            };
+            put16(0, 1);            // cmd
+            put32(2, 34);           // fragment flag
+            put32(6, 56);           // packet version
+            put32(10, 7801);        // daemon id
+            put16(14, 0);           // daemon type: game
+            put32(16, arenaIp_);
+            put16(20, arenaPublicPort_);
+            put32(22, arenaIp_);
+            put16(26, arenaListenPort_);
+            put16(28, 20000);
+            put16(30, 0);
+            put16(32, 400);
+            blood::Session::SendRawFields(session, f, sizeof(f));
         } else {
             LOGPLAIN(1, L"Channel.cpp", 172,
                      L"[channel], connect ok, port-id:%d, session:%p, peer:%s",
@@ -251,6 +274,9 @@ private:
     u32 cacheIp_ = 0;
     u16 cachePort_ = 0;
     u16 lobbyPort_ = 0;
+    u32 arenaIp_ = 0;
+    u16 arenaPublicPort_ = 0;
+    u16 arenaListenPort_ = 0;
     bool raidSent_ = false;
     bool lobbyHelloSent_ = false;
     std::unordered_map<blood::Session*, Blowfish*> ciphers_;
@@ -391,6 +417,13 @@ bool GameDaemon::OpenPeer(int id, const char* enableKey, const char* addressKey,
     u16 lobbyPort = 0;
     // The original's lobby hello carries the *internal* listen port, not lobby-port.
     if (id == 2) lobbyPort = (u16)config_.GetInt("internal-port", 20100);
+    u32 arenaIp = 0; u16 arenaPublic = 0, arenaListen = 0;
+    if (id == 15) {
+        std::wstring internal(blood::Daemon::Instance()->InternalAddress());
+        arenaIp = inet_addr(WideToNarrow(internal).c_str());
+        arenaPublic = (u16)config_.GetInt("public-port", 10100);
+        arenaListen = (u16)config_.GetInt("arena-listen-port", 20101);
+    }
     if (id == 4) {
         std::wstring internal(blood::Daemon::Instance()->InternalAddress());
         std::string ipa = WideToNarrow(internal);
@@ -399,6 +432,7 @@ bool GameDaemon::OpenPeer(int id, const char* enableKey, const char* addressKey,
     }
     GameChannelManager* mgr = new GameChannelManager(id, peerName, cacheIp, cachePort);
     mgr->SetLobbyPort(lobbyPort);
+    mgr->SetArenaInfo(arenaIp, arenaPublic, arenaListen);
     managers_.push_back(mgr);
     blood::Network* net = blood::Network::Instance();
     if (!net || !net->OpenPort((u32)id, 0, 2, mgr, 256)) return false;
