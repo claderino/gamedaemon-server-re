@@ -178,6 +178,17 @@ public:
             });
             return true;
         }
+        if (portId_ == 15 && cmd == 2) {
+            LOGPLAIN(1, L"GameArenaChannel.cpp", 704,
+                     L"[arena-lobby], hello game success, session-id:0x%016I64X",
+                     (u64)session->id);
+            LOGPLAIN(1, L"GameArenaChannel.cpp", 720,
+                     L"[arena-lobby], hello ok & sendInitializeGuildInfoList ret:true, "
+                     L"session-id:0x%016I64X", (u64)session->id);
+            LOGPLAIN(1, L"GameArenaChannel.cpp", 6279,
+                     L"[game-arenalobby], initialize ok; worldIdCount:1");
+            return true;
+        }
         if (portId_ == 4 && cmd == 2) {
             LOGPLAIN(0, L"CacheDaemonChannel.cpp", 223,
                      L"[cachedchannel Cached authorize this gamed");
