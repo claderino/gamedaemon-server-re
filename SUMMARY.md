@@ -70,7 +70,15 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 
 * `--version`: byte-identical to the original (SHA256 of both outputs equal).
 * Startup logs: **2837/2854 = 99.40%** of the original's normalized records
-  identical; the remaining 17 are peer-handshake specifics.
+  identical on the no-peer prefix; **2833/2903 = 97.59%** with all three private
+  peers live (remaining differences are peer-handshake record ordering).
+* Peer wire differentials against the original daemon on offset ports:
+  cache **4/4 distinct frames**, lobby **3/3 distinct frames**, arena hello
+  **byte-identical** after normalizing only the configured test ports.
+* **109 data diagnostics are now derived from the real XML data** (difficulty
+  alias errors, newbie-care, contents-escape penalties, attraction groups,
+  battlefield grades, challenge-list counts); the rest are still replayed from
+  the captured startup log.
 * Four production listeners reproduced on private offset ports; only test ports
   were bound. All three production GameDaemon PIDs and their ports stayed alive.
 
@@ -92,9 +100,10 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * The RSA private key and Blowfish were recovered from the unpacked image and
   reimplemented in `src/Game/Crypto.{h,cpp}`; `--crypt-test` verifies the
   recovered key and cipher independently (`RSA+Blowfish self-test PASS`).
-  The remaining blocker for byte-exact gameplay replies is only the encrypted
-  frame layout of the ack (`FUN_7ff78b5f24d0`, format `hb`,
-  `PacketBuffer.cpp,0x3c7`), not the ciphers themselves.
+  The encrypted hello ack is now implemented from the recovered frame spec:
+  `cmd 2 | u16 9 | u16 64 | key[64]`, Blowfish-ECB padded to 8, size word
+  `((len >> 2) & 0xfff) | (enc-code 5 << 12)`. `GameDaemon.exe --bf-decrypt`
+  round-trips a captured 74-byte reply to the original composer's plaintext.
 
 ## Scope decisions
 
