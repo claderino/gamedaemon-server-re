@@ -441,6 +441,10 @@ bool GameDaemon::initialize() {
                          data_.NameFilterPath().c_str());
             continue;
         }
+        if (wcswcs(r.text, L"banned word filter external library initialize success")) {
+            if (wordFilter) LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+            continue;
+        }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
     }
     return true;
@@ -454,9 +458,6 @@ bool GameDaemon::OpenListener(int id, const char* portKey, int fallback) {
     blood::Network* net = blood::Network::Instance();
     if (!net || !net->OpenPort((u32)id, (u16)port, 2, mgr, 50000)) return false;
     if (!net->StartPort((u32)id)) return false;
-    LOGPLAIN(3, L"GameDaemon.cpp", 1088,
-           L"[gamed], initNetwork; opened listen port successfully, portId:%d, portNumber:%d",
-           id, port);
     return true;
 }
 
