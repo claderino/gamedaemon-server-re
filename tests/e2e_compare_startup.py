@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 def normalize(path, run_name):
     out = []
     for line in open(path, "r", encoding="utf-8", errors="replace"):
-        line = line.rstrip("\r\n")
+        line = line.rstrip("\r\n").lstrip("\ufeff")
         # timestamp
         line = re.sub(r"^\d{4}/\d\d/\d\d-\d\d:\d\d:\d\d\.\d\d\d,", "", line)
         # our private run dir -> original private run dir

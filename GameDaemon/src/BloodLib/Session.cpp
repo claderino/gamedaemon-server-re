@@ -116,10 +116,8 @@ bool Session::ConnectTo(const wchar_t* address, u16 port, bool reconnect,
     // following two records here (before the IOCP completion can be dispatched) so
     // their order matches the original exactly.
     if (deferConnectLogs) {
-        blood::LogWrite(1, L"Connection.cpp", 0x97,
-            L"[session], test, reconnect, this:%p, addr:(%s:%d)",
-            L"session", L"Connection::ConnectAndAssociate", this,
-            IpToWideString(peerAddress.S_un.S_addr), (int)port);
+        // The original emits "test, reconnect" only on an actual retry (Connection.cpp),
+        // not on the first ConnectTo, so only the "connect to" record belongs here.
         LOG(1, 0x1AF, L"[session], connect to, port id: %u, id:%I64x, this:%p, ip:%s, port:%d",
             L"session", L"Session::ConnectTo", portId, id, this,
             IpToWideString(peerAddress.S_un.S_addr), (int)port);
