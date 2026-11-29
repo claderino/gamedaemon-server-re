@@ -76,6 +76,13 @@ public:
         if (portId_ == 4) {
             LOGPLAIN(1, L"CacheDaemonChannel.cpp", 172,
                      L"Session(%016I64X), Cached channel connected", (u64)session->id);
+            // Cache-game hello from the sibling's byte-verified format "hhhihs"
+            // (cache-game 109, economy-common 10, address, internal port, publisher).
+            blood::Session::SendFmt(session, "hhhihs", 1, 109, 10,
+                                    0x7f000001u, (int)20100, L"garena");
+            // DB-backed request handled by the original CacheDaemon:
+            // HandleCacheGame_LoadRaidDungeonListReq (cmd 251, format "hh").
+            blood::Session::SendFmt(session, "hh", 251, 7801);
         } else if (portId_ == 2) {
             LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 65,
                      L"[lobbydaemonsh], connected, session: %016I64X", (u64)session->id);
@@ -98,6 +105,11 @@ public:
 
     bool PacketHandler(blood::Session* session, blood::Packet* packet) override {
         u16 cmd = blood::Packet_GetCommand(packet);
+        if (portId_ == 4 && cmd == 0xfc) {
+            LOGPLAIN(1, L"CacheDaemonChannel.cpp", 8042,
+                     L"[cachedchannel], HandleCacheGame_LoadRaidDungeonListOk");
+            return true;
+        }
         if (portId_ == 1 && cmd == 1) return HandleGameHello(session, packet);
         LOGPLAIN(1, L"ThreadFreePacketPump.cpp", 93,
                L"[packet-pump], handle end, %I64u, session:%p, command:%d, port-id:%d",

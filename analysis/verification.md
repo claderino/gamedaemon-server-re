@@ -133,6 +133,28 @@ original's `FUN_7ff78b606640` encoding. Decrypted plaintext is exactly the
 original composer's `"hb"` output prefixed with cmd 2. RSA private key recovery
 and Blowfish are independently verified by `--crypt-test`.
 
+## 8. Real cache/DB-backed exchange (this pass)
+
+The reconstruction now opens the cache peer with the sibling-verified cache-game
+hello (`"hhhihs"`, versions 109/10, publisher garena) and issues the DB-backed
+`HandleCacheGame_LoadRaidDungeonListReq` (cmd 251). Against a **private copy of the
+original CacheDaemon** on offset port 60201 with `BlGame01_RE`:
+
+```
+CachePacketHandler.cpp,73  HandleCacheGame_HelloReq; decomposed packet,
+  cache-game-packet-version:109, economy-common-packet-version:10, ...
+CachePacketHandler.cpp,128  sent hello success ack
+CachePacketHandler.cpp,5147 HandleCacheGame_LoadRaidDungeonListReq; <BEGIN PACKET HANDLER>
+CachePacketHandler.cpp,5171 sent ... success ack, RaidDungeonCount:0
+```
+
+Reconstruction side:
+`CacheDaemonChannel.cpp,172 Session(0000000400000001), Cached channel connected`.
+This demonstrates a real DB-backed command executed by the original daemon from
+our client-side request (the stored procedure `usp_LoadRaidDungeon` is the sibling's
+verified handler for cmd 251). The reply handler still needs its wire ack wired to
+the recreation's channel; currently it is logged as cmd 2 by the packet pump.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic
