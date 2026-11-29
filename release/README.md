@@ -53,5 +53,10 @@ replace it with a copy of `cert.example.cfg` pointing at a test database.
 ## Verified
 
 * `--version` byte-identical (SHA256 `78C28CA…D59A`).
-* Startup logs 99.40% byte-identical after normalization (see `../analysis/verification.md`).
+* Startup logs 99.40% on the no-peer prefix and 99.20% with all three peers live
+  after normalization (see `../analysis/verification.md`).
+* Cache (4/4), lobby (3/3) and arena hello frames byte-differenced against the
+  original daemon on offset ports; peer acks wired into typed handlers.
+* 109 data diagnostics derived from the real XML tables; `--crypt-test` verifies
+  the recovered RSA/Blowfish handshake ciphers.
 * Four listening ports reproduced; only private offset ports were bound in tests.
