@@ -302,7 +302,28 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 109 data diagnostics are now XML-derived rather than replayed.
+original record exactly. 133 data diagnostics are now XML-derived rather than replayed.
+
+## 22. Quest diagnostics derived from the sharded quest tables
+
+`server-files/quest/` contains 1,997 `questdata.<id>.xml` shards (there is no
+single `questdata.xml`). Two original validation families are now computed from
+them, not replayed:
+
+* `DataManager.cpp,14633` — dungeon quest not referenced by any dungeon record's
+  `dungeon-quest-difficulty-type-*` field (case-insensitive; skips retired quests).
+* `DataManager.cpp,4889` — non-dungeon quest with `reset-by-acquire-time` set.
+
+`analysis/derive_quest_diags.py` verifies both against the oracle log:
+
+```
+14633: oracle 14, derived 14, MATCH=True
+4889 : oracle 10, derived 10, MATCH=True
+```
+
+Byte-for-byte comparison of all 24 emitted records against the original startup
+log: `byte-identical: True`. Full no-peer startup differential shows no data-phase
+mismatches (remaining differences are config-key drift and peer connect ordering).
 
 ## 19. Time-zone diagnostics from the OS
 

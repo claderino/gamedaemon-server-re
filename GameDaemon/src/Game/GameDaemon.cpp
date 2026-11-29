@@ -397,7 +397,18 @@ bool GameDaemon::initialize() {
     // Data-derived diagnostics must be emitted at the SAME position where the
     // original emitted that family, not after the whole replay table.
     bool eDiff = false, eNewbie = false, ePenalty = false, eAttr = false,
-         eGrade = false, eWeek = false;
+         eGrade = false, eWeek = false, eQuestDungeon = false, eQuestReset = false;
+    auto emitQuestDungeon = [&]() {
+        for (int id : data_.QuestDungeonNotIncluded())
+            LOGPLAIN(0, L"DataManager.cpp", 14633,
+                     L"[quest data], dungeon quest must be included dungeon, quest:%d", id);
+    };
+    auto emitQuestReset = [&]() {
+        for (int id : data_.QuestResetByAcquireTime())
+            LOGPLAIN(0, L"DataManager.cpp", 4889,
+                     L"[DataManager], loadHiddenFieldFromQuest, no dungeon quest "
+                     L"reset-by-acquire-time must be none type, quest:%d, dungeon:0", id);
+    };
     auto emitDiff = [&]() {
         for (int line : data_.DifficultyAliasErrorLines())
             LOGPLAIN(0, L"DifficultyNpcBrainCombatParametersTable.cpp", 54,
@@ -445,6 +456,14 @@ bool GameDaemon::initialize() {
         if (r.line == 54 && r.file &&
             wcscmp(r.file, L"DifficultyNpcBrainCombatParametersTable.cpp") == 0) {
             if (!eDiff) { eDiff = true; emitDiff(); }
+            continue;
+        }
+        if (r.line == 4889 && wcswcs(r.text, L"reset-by-acquire-time must be none type")) {
+            if (!eQuestReset) { eQuestReset = true; emitQuestReset(); }
+            continue;
+        }
+        if (r.line == 14633 && wcswcs(r.text, L"dungeon quest must be included dungeon")) {
+            if (!eQuestDungeon) { eQuestDungeon = true; emitQuestDungeon(); }
             continue;
         }
         if (r.line == 16652 && wcswcs(r.text, L"week count")) {

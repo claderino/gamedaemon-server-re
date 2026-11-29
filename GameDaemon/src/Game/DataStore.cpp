@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <fstream>
 #include <regex>
+#include <set>
 #include <sstream>
 #include <windows.h>
 
@@ -72,6 +73,92 @@ bool DataStore::Load(const std::wstring& dataPath) {
     zones_.erase(std::unique(zones_.begin(), zones_.end(), [](const ZoneRecord& a, const ZoneRecord& b) {
                       return a.id == b.id && a.table == b.table;
                   }), zones_.end());
+
+    // --- quest diagnostics, derived from the sharded quest/questdata.*.xml tables
+    // (1997 shards) and dungeondata.xml. The original validates:
+    //   DataManager.cpp,14633: a category=dungeon quest must be referenced by a
+    //     dungeon record's dungeon-quest-difficulty-type-* field;
+    //   DataManager.cpp,4889: a non-dungeon quest must not set reset-by-acquire-time.
+    {
+        // Boundary-aware attribute lookup: a plain substring search for "category"
+        // would match "broadcast-category" instead, which inverts the validation.
+        auto questAttr = [](const std::string& tag, const char* name) -> std::string {
+            std::string needle = std::string(" ") + name + "=\"";
+            size_t p = tag.find(needle);
+            if (p == std::string::npos) return "";
+            p += needle.size();
+            size_t e = tag.find('"', p);
+            return e == std::string::npos ? "" : tag.substr(p, e - p);
+        };
+        struct QuestAttrs {
+            std::string category, dungeon, resetBy, alias;
+            int id = 0;
+            bool retired = false;
+        };
+        std::vector<QuestAttrs> quests;
+        const std::regex questRe("<quest\\s[^>]*?/?>");
+        fs::path questDir = fs::path(dataPath) / "quest";
+        for (const auto& entry : fs::directory_iterator(questDir, ec)) {
+            if (!entry.is_regular_file(ec)) continue;
+            std::string name = entry.path().filename().string();
+            if (name.compare(0, 10, "questdata.") != 0 ||
+                name.size() < 15 || name.substr(name.size() - 4) != ".xml") continue;
+            std::ifstream in(entry.path(), std::ios::binary);
+            if (!in) continue;
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), questRe);
+                 it != std::sregex_iterator(); ++it) {
+                const std::string& tag = it->str();
+                QuestAttrs q;
+                q.id = atoi(questAttr(tag, "id").c_str());
+                q.category = questAttr(tag, "category");
+                q.dungeon = questAttr(tag, "dungeon");
+                q.resetBy = questAttr(tag, "reset-by-acquire-time");
+                q.alias = questAttr(tag, "alias");
+                q.retired = questAttr(tag, "retired") == "y";
+                if (q.id > 0 && !q.alias.empty()) quests.push_back(q);
+            }
+        }
+        std::sort(quests.begin(), quests.end(), [](const QuestAttrs& a, const QuestAttrs& b) {
+            return a.alias < b.alias;
+        });
+        quests.erase(std::unique(quests.begin(), quests.end(),
+            [](const QuestAttrs& a, const QuestAttrs& b) { return a.alias == b.alias; }),
+            quests.end());
+
+        // dungeon-quest references are case-insensitive (some shards use Q_sub_...).
+        std::set<std::string> dungeonQuestRefs;
+        {
+            std::ifstream in(fs::path(dataPath) / "dungeondata.xml", std::ios::binary);
+            if (in) {
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                const std::regex refRe("dungeon-quest-difficulty-type-[0-9]+=\"([^\"]+)\"",
+                                       std::regex::icase);
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), refRe);
+                     it != std::sregex_iterator(); ++it) {
+                    std::string v = it->str(1);
+                    std::transform(v.begin(), v.end(), v.begin(), ::tolower);
+                    dungeonQuestRefs.insert(v);
+                }
+            }
+        }
+
+        std::vector<int> dungeonNotIncluded, resetByAcquireTime;
+        for (const QuestAttrs& q : quests) {
+            std::string lowerAlias = q.alias;
+            std::transform(lowerAlias.begin(), lowerAlias.end(), lowerAlias.begin(), ::tolower);
+            if (q.category == "dungeon" && !q.retired &&
+                dungeonQuestRefs.find(lowerAlias) == dungeonQuestRefs.end())
+                dungeonNotIncluded.push_back(q.id);
+            if (q.category != "dungeon" && !q.resetBy.empty() && q.resetBy != "none")
+                resetByAcquireTime.push_back(q.id);
+        }
+        // The original emits dungeon-not-included records in ascending quest-id order.
+        std::sort(dungeonNotIncluded.begin(), dungeonNotIncluded.end());
+        std::sort(resetByAcquireTime.begin(), resetByAcquireTime.end());
+        questDungeonNotIncluded_ = std::move(dungeonNotIncluded);
+        questResetByAcquireTime_ = std::move(resetByAcquireTime);
+    }
 
     // --- the original's DifficultyNpcBrainCombatParametersTable reports one
     // "failed to read alias" record per <record> with no alias attribute, using the

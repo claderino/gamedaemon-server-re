@@ -76,10 +76,11 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * Peer wire differentials against the original daemon on offset ports:
   cache **4/4 distinct frames**, lobby **3/3 distinct frames**, arena hello
   **byte-identical** after normalizing only the configured test ports.
-* **109 data diagnostics are now derived from the real XML data** (difficulty
+* **133 data diagnostics are now derived from the real XML data** (difficulty
   alias errors, newbie-care, contents-escape penalties, attraction groups,
-  battlefield grades, challenge-list counts); the rest are still replayed from
-  the captured startup log.
+  battlefield grades, challenge-list counts, plus 24 quest-validation records
+  computed from the 1,997 sharded `questdata.*.xml` files and `dungeondata.xml`);
+  the rest are still replayed from the captured startup log.
 * Four production listeners reproduced on private offset ports; only test ports
   were bound. All three production GameDaemon PIDs and their ports stayed alive.
 

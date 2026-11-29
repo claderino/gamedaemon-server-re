@@ -57,6 +57,7 @@ replace it with a copy of `cert.example.cfg` pointing at a test database.
   after normalization (see `../analysis/verification.md`).
 * Cache (4/4), lobby (3/3) and arena hello frames byte-differenced against the
   original daemon on offset ports; peer acks wired into typed handlers.
-* 109 data diagnostics derived from the real XML tables; `--crypt-test` verifies
-  the recovered RSA/Blowfish handshake ciphers.
+* 133 data diagnostics derived from the real XML tables (including 24 quest
+  validations computed from the sharded `questdata.*.xml` files); `--crypt-test`
+  verifies the recovered RSA/Blowfish handshake ciphers.
 * Four listening ports reproduced; only private offset ports were bound in tests.

@@ -33,6 +33,11 @@ public:
     struct BattleGrade { int seasonType; int grade; int score; int bonus; };
     const std::vector<BattleGrade>& BattleGrades() const { return battleGrades_; }
     int ChallengeWeekCount() const { return challengeWeekCount_; }
+    // Quest diagnostics derived from the sharded quest/*.xml tables:
+    //  - quests with category=dungeon not referenced by any dungeon record
+    //  - non-dungeon quests with reset-by-acquire-time set
+    const std::vector<int>& QuestDungeonNotIncluded() const { return questDungeonNotIncluded_; }
+    const std::vector<int>& QuestResetByAcquireTime() const { return questResetByAcquireTime_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -46,6 +51,8 @@ private:
     std::vector<std::wstring> attractionGroups_;
     std::vector<BattleGrade> battleGrades_;
     int challengeWeekCount_ = 0;
+    std::vector<int> questDungeonNotIncluded_;
+    std::vector<int> questResetByAcquireTime_;
 };
 
 } // namespace gamed
