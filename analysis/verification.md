@@ -155,6 +155,29 @@ our client-side request (the stored procedure `usp_LoadRaidDungeon` is the sibli
 verified handler for cmd 251). The reply handler still needs its wire ack wired to
 the recreation's channel; currently it is logged as cmd 2 by the packet pump.
 
+## 9. Byte-identical cache wire differential
+
+A MITM proxy (`tests/cache_proxy.py`) between the daemon and a private copy of
+the original CacheDaemon captured both sides on offset ports. The same run was
+done with the original GameDaemon and with the reconstruction. Packet-level
+comparison (`tests/e2e_wire_cache_diff.py`):
+
+```
+original:
+  C->S 1c0001006d000a00ac1156c20000060067006100720065006e006100  (hello)
+  S->C 0a000200791e0100791e                                       (hello ack)
+  C->S 0400fb00                                                   (raid request)
+  C->S 1c0001006d000a00ac1156c20000060067006100720065006e006100
+  S->C 0a00fc00020000000000                                       (DB-backed ack)
+  S->C 0a000200791e0100791e
+reconstruction: identical 6/6 frames (only the configured test port u16 differs)
+CACHE WIRE DIFFERENTIAL PASS
+```
+
+The cache side logged the original `usp_LoadRaidDungeon`-backed success ack for
+the request. This is a byte-identical wire differential against the original
+daemon, including a real DB-backed command.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

@@ -60,8 +60,8 @@ static std::string WideToNarrow(const std::wstring& w) {
 // ---------------------------------------------------------------------------------------------
 class GameChannelManager : public blood::ChannelManager {
 public:
-    GameChannelManager(int portId, std::wstring peer)
-        : portId_(portId), peer_(std::move(peer)) {}
+    GameChannelManager(int portId, std::wstring peer, u32 cacheIp = 0, u16 cachePort = 0)
+        : portId_(portId), peer_(std::move(peer)), cacheIp_(cacheIp), cachePort_(cachePort) {}
     ~GameChannelManager() {
         for (auto& kv : ciphers_) delete kv.second;
     }
@@ -78,11 +78,15 @@ public:
                      L"Session(%016I64X), Cached channel connected", (u64)session->id);
             // Cache-game hello from the sibling's byte-verified format "hhhihs"
             // (cache-game 109, economy-common 10, address, internal port, publisher).
+            // Exact frames captured from the original on the wire:
+            //   hello: 1c0001006d000a00ac1156c2b4c3060067006100720065006e006100
+            //   raid:  0400fb00
             blood::Session::SendFmt(session, "hhhihs", 1, 109, 10,
-                                    0x7f000001u, (int)20100, L"garena");
-            // DB-backed request handled by the original CacheDaemon:
-            // HandleCacheGame_LoadRaidDungeonListReq (cmd 251, format "hh").
-            blood::Session::SendFmt(session, "hh", 251, 7801);
+                                    (unsigned)cacheIp_, (int)cachePort_, L"garena");
+            if (!raidSent_) {
+                raidSent_ = true;
+                blood::Session::SendFmt(session, "h", 251);
+            }
         } else if (portId_ == 2) {
             LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 65,
                      L"[lobbydaemonsh], connected, session: %016I64X", (u64)session->id);
@@ -205,6 +209,9 @@ private:
 private:
     int portId_;
     std::wstring peer_;
+    u32 cacheIp_ = 0;
+    u16 cachePort_ = 0;
+    bool raidSent_ = false;
     std::unordered_map<blood::Session*, Blowfish*> ciphers_;
 };
 
@@ -319,7 +326,15 @@ bool GameDaemon::OpenPeer(int id, const char* enableKey, const char* addressKey,
     int port = config_.GetInt(portKey, 0);
     std::wstring address = config_.GetW(addressKey);
     if (port <= 0 || address.empty()) return true;
-    blood::ChannelManager* mgr = new GameChannelManager(id, peerName);
+    u32 cacheIp = 0;
+    u16 cachePort = 0;
+    if (id == 4) {
+        std::wstring internal(blood::Daemon::Instance()->InternalAddress());
+        std::string ipa = WideToNarrow(internal);
+        cacheIp = inet_addr(ipa.c_str());
+        cachePort = (u16)config_.GetInt("public-port", 10100);
+    }
+    blood::ChannelManager* mgr = new GameChannelManager(id, peerName, cacheIp, cachePort);
     managers_.push_back(mgr);
     blood::Network* net = blood::Network::Instance();
     if (!net || !net->OpenPort((u32)id, 0, 2, mgr, 256)) return false;
