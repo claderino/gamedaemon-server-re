@@ -26,6 +26,8 @@ public:
     int RecordCount() const { return recordCount_; }
     const std::wstring& NameFilterPath() const { return nameFilterPath_; }
     const std::vector<int>& DifficultyAliasErrorLines() const { return difficultyAliasErrors_; }
+    struct NewbieCare { int id; std::wstring alias; };
+    const std::vector<NewbieCare>& NewbieCareRecords() const { return newbieCare_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -34,6 +36,7 @@ private:
     int recordCount_ = 0;
     std::wstring nameFilterPath_;
     std::vector<int> difficultyAliasErrors_;
+    std::vector<NewbieCare> newbieCare_;
 };
 
 } // namespace gamed

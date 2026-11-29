@@ -228,6 +228,23 @@ reconstruction 38 [4, 5, 6, 7, 8]
 identical: True
 ```
 
+## 13. Newbie-care diagnostics derived from XML
+
+The six `DataManager.cpp,8406 postprocNewbieCare, invalid reward` records are now
+generated from `newbiecaredata.xml` (id and alias) instead of replayed:
+
+```
+reconstruction:
+  ... invalid reward, id:1, alias:newbiecare_01, data->achievement_register:0x371,
+      data->reward_default:0x0, data->reward_difficulty-type-1:0x0 ...
+  ... id:2, alias:newbiecare_02, ... 0x372 ...
+count=6
+```
+
+The original's reward pointers are run-time addresses; the reconstruction emits
+zero placeholders for those three volatile fields, while id, alias and the
+derived `achievement_register` key match the original exactly.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

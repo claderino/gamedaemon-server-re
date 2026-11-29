@@ -91,6 +91,26 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- newbie-care rows that the original reports as having an invalid reward ---
+    {
+        fs::path file = fs::path(dataPath) / "newbiecaredata.xml";
+        std::ifstream in(file);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            const std::regex rec("<record\\b[^>]*/?>");
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), rec);
+                 it != std::sregex_iterator(); ++it) {
+                std::string line = it->str();
+                std::string id = Attr(line, "id");
+                std::string alias = Attr(line, "alias");
+                if (!id.empty()) {
+                    NewbieCare n; n.id = atoi(id.c_str()); n.alias = Utf8ToWide(alias);
+                    newbieCare_.push_back(n);
+                }
+            }
+        }
+    }
+
     // --- name filter (banned-word filter input) ---
     nameFilterPath_ = dataPath + L"\\BnSFilterName.txt";
     std::ifstream nf(nameFilterPath_, std::ios::binary);

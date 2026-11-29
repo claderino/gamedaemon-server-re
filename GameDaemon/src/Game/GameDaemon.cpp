@@ -334,6 +334,8 @@ bool GameDaemon::initialize() {
         if (r.line == 54 && r.file &&
             wcscmp(r.file, L"DifficultyNpcBrainCombatParametersTable.cpp") == 0)
             continue;
+        if (r.line == 8406 && wcswcs(r.text, L"postprocNewbieCare"))
+            continue;
         if (wcswcs(r.text, L"name filter file load success")) {
             if (wordFilter)
                 LOGPLAIN(1, L"GameDaemon.cpp", 1660,
@@ -347,6 +349,14 @@ bool GameDaemon::initialize() {
             continue;
         }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+    }
+    for (const gamed::DataStore::NewbieCare& n : data_.NewbieCareRecords()) {
+        LOGPLAIN(0, L"DataManager.cpp", 8406,
+                 L"[data], postprocNewbieCare, invalid reward, id:%d, alias:%s, "
+                 L"data->achievement_register:0x%X, data->reward_default:0x0, "
+                 L"data->reward_difficulty-type-1:0x0, data->reward_difficulty-type-2:0x0 , "
+                 L"data->reward_difficulty-type-3:0x0",
+                 n.id, n.alias.c_str(), (unsigned)(0x370 + n.id));
     }
     for (int line : data_.DifficultyAliasErrorLines()) {
         LOGPLAIN(0, L"DifficultyNpcBrainCombatParametersTable.cpp", 54,
