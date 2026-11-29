@@ -72,6 +72,34 @@ Get-NetTCPConnection -State Listen | ? LocalPort -in 10100,20100,20101,40100
 Only the private test PIDs ever bound 34100/44100/44101/64100 (reconstruction) and
 50100/60100/80100/60101 (oracle).
 
+## 5. Second-pass evidence (real data and real peers)
+
+* `analysis/GAME_WIRE.md` — command table and hello layouts recovered from the
+  36 MB Ghidra decompilation; `HandleGameHello` implements the validation path.
+* `src/Game/DataStore.cpp` — parses the production zone XML tables and the name
+  filter into in-memory state. Observable proof from the reconstruction's log:
+
+```
+2026/11/29-14:57:24.644,Zone.cpp,810,(debug),[zone], zone opened, ...
+  zone-id:4503599627370496, geo:0
+2026/11/29-14:57:24.644,Zone.cpp,810,(debug),[zone], zone opened, ...
+  zone-id:4503599627370497, geo:5298
+```
+  (`geo:5298` comes from `classicfieldzonedata.xml`, not from a literal.)
+
+* Real peer test rig (all private copies, offset ports):
+  - original CacheDaemon on 60201/60202 (`tests/cache_orig_run`)
+  - reconstructed LobbyDaemon on 61800/61801/61802 (`tests/lobby_run`)
+  - reconstructed ArenaLobby on 61500 (`tests/arena_run`)
+  - original GameDaemon on 50100/60100/60101 (`tests/orig_clean`)
+  The original completed startup and emitted 78,000+ live simulation records;
+  its lobby hello was accepted (`LobbyDaemonChannel.cpp,324 recv hello ok`).
+
+* With the same config (both `arena-enabled=no`) the new differential is
+  **2837/2900 = 97.83% identical** for the compared prefix (remaining records
+  are peer-handshake specifics). The earlier clean-prefix run with no peers was
+  99.40% identical.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

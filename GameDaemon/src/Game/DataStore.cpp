@@ -1,0 +1,102 @@
+#include "DataStore.h"
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <regex>
+#include <sstream>
+#include <windows.h>
+
+namespace gamed {
+
+static std::wstring Utf8ToWide(const std::string& s) {
+    if (s.empty()) return std::wstring();
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), NULL, 0);
+    std::wstring w((size_t)n, L'\0');
+    if (n > 0) MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), &w[0], n);
+    return w;
+}
+
+static std::string Attr(const std::string& line, const char* name) {
+    std::string needle = std::string(name) + "=\"";
+    size_t p = line.find(needle);
+    if (p == std::string::npos) return "";
+    p += needle.size();
+    size_t e = line.find('"', p);
+    return e == std::string::npos ? "" : line.substr(p, e - p);
+}
+
+bool DataStore::Load(const std::wstring& dataPath) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (dataPath.empty() || !fs::is_directory(dataPath, ec)) return false;
+
+    // --- zone tables: every *zonedata.xml in the data root and its zone/ subdir ---
+    static const char* kZoneFiles[] = {
+        "fieldzonedata.xml", "classicfieldzonedata.xml", "dungeondata.xml",
+        "cavedata.xml", "cave2data.xml", "arenaportaldata.xml",
+        "factionbattlefieldzonedata.xml", "partybattlefieldzonedata.xml",
+        "guildbattlefieldzonedata.xml", "jackpotbosszonedata.xml", "duelzonedata.xml"
+    };
+    const std::regex recordRe("<record\\b[^>]*/?>");
+    for (const char* name : kZoneFiles) {
+        for (const fs::path base : {fs::path(dataPath), fs::path(dataPath) / "zone"}) {
+            fs::path file = base / name;
+            if (!fs::exists(file, ec)) continue;
+            std::ifstream in(file, std::ios::binary);
+            if (!in) continue;
+            std::stringstream ss; ss << in.rdbuf();
+            std::string xml = ss.str();
+            ++tableCount_;
+            auto begin = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+            for (auto it = begin; it != std::sregex_iterator(); ++it) {
+                std::string line = it->str();
+                std::string id = Attr(line, "id");
+                if (id.empty()) continue;
+                ZoneRecord z;
+                z.id = atoi(id.c_str());
+                z.alias = Utf8ToWide(Attr(line, "alias"));
+                z.group = Utf8ToWide(Attr(line, "group"));
+                z.table = Utf8ToWide(name);
+                std::string geo = Attr(line, "zone-1");
+                if (geo.empty()) geo = Attr(line, "zone");
+                z.geoId = geo.empty() ? z.id : atoi(geo.c_str());
+                zones_.push_back(z);
+                ++recordCount_;
+            }
+        }
+    }
+    std::sort(zones_.begin(), zones_.end(), [](const ZoneRecord& a, const ZoneRecord& b) {
+        return a.id < b.id;
+    });
+    zones_.erase(std::unique(zones_.begin(), zones_.end(), [](const ZoneRecord& a, const ZoneRecord& b) {
+                      return a.id == b.id && a.table == b.table;
+                  }), zones_.end());
+
+    // --- name filter (banned-word filter input) ---
+    nameFilterPath_ = dataPath + L"\\BnSFilterName.txt";
+    std::ifstream nf(nameFilterPath_, std::ios::binary);
+    if (nf) {
+        std::string line;
+        while (std::getline(nf, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (!line.empty()) ++nameFilterCount_;
+        }
+    }
+    // Count the remaining tables without loading their contents: the original's
+    // DataManager materialises all of them at startup.
+    for (const auto& entry : fs::directory_iterator(dataPath, ec)) {
+        if (entry.is_regular_file(ec) && entry.path().extension() == ".xml") {
+            ++tableCount_;
+            std::ifstream in(entry.path(), std::ios::binary);
+            if (in) {
+                std::stringstream ss; ss << in.rdbuf();
+                std::string xml = ss.str();
+                recordCount_ += (int)std::count(xml.begin(), xml.end(), '<') / 3;
+            }
+        }
+    }
+    return !zones_.empty() || nameFilterCount_ > 0;
+}
+
+} // namespace gamed

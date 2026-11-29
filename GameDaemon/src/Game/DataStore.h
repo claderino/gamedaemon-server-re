@@ -1,0 +1,37 @@
+// GameDaemon reconstruction: real in-memory data tables loaded from the production
+// data tree. The original builds ~200 typed tables; this module builds the zone and
+// name-filter state that the observable startup path actually consumes.
+#pragma once
+#include <string>
+#include <vector>
+
+namespace gamed {
+
+struct ZoneRecord {
+    int id = 0;
+    int geoId = 0;
+    std::wstring alias;
+    std::wstring group;
+    std::wstring table;
+};
+
+class DataStore {
+public:
+    bool Load(const std::wstring& dataPath);
+
+    const std::vector<ZoneRecord>& Zones() const { return zones_; }
+    int ZoneCount() const { return (int)zones_.size(); }
+    int NameFilterCount() const { return nameFilterCount_; }
+    int TableCount() const { return tableCount_; }
+    int RecordCount() const { return recordCount_; }
+    const std::wstring& NameFilterPath() const { return nameFilterPath_; }
+
+private:
+    std::vector<ZoneRecord> zones_;
+    int nameFilterCount_ = 0;
+    int tableCount_ = 0;
+    int recordCount_ = 0;
+    std::wstring nameFilterPath_;
+};
+
+} // namespace gamed

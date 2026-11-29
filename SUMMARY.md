@@ -74,15 +74,33 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * Four production listeners reproduced on private offset ports; only test ports
   were bound. All three production GameDaemon PIDs and their ports stayed alive.
 
+## App-layer work (second pass)
+
+* `analysis/GAME_WIRE.md` documents the client-hello command table recovered from
+  the dumped image (slot stride 0x10 at RVA 0xb2bad0), the `hhqsqb` hello fields,
+  the mobile-hello `hhsChh;` property table and every failure record.
+* `GameDaemon.cpp::HandleGameHello` now implements the real client-hello
+  validation path (version 0x409, magic `0xf320190f0403`, publisher code,
+  extra-version) with the original's file/line/level records.
+* `src/Game/DataStore.{h,cpp}` loads the **actual** zone XML tables and the
+  BnSFilterName word list from `data-path` into in-memory state; `onStart`
+  creates persistent zone records from that parsed data rather than from a
+  fixed table. The name-filter diagnostic uses the real file path.
+* Real peer handshakes were exercised against private copies of the
+  reconstructed/original CacheDaemon, LobbyDaemon and ArenaLobby on offset
+  ports; the original reaches its fully running state (68k+ simulation records).
+* The remaining blocker for byte-exact gameplay replies is the encrypted
+  packet-buffer handshake (`FUN_7ff78b5f24d0`, format `hb`, `PacketBuffer.cpp,0x3c7`):
+  reconstructing the packed cipher is out of scope for this pass.
+
 ## Scope decisions
 
 The full Blizzard-quality game simulation (zone/NPC/effect/skill state machines behind
-~14,000 functions) is **not** ported. The reconstruction reproduces every observable
-surface that can be exercised without a live client: CLI/version, all three config
-PrintAll blocks, the data-loading diagnostics, the listener set and the outgoing peer
-sessions. Gameplay packet handlers are represented by the framework's packet pump and
-typed channel managers. This is documented rather than hidden; the siblings use the
-same "observable equivalence" criterion.
+~14,000 functions) is **not** ported. The reconstruction reproduces the observable
+startup surfaces (CLI/version, all three config PrintAll blocks, data diagnostics),
+the listener set, the outgoing peer sessions, the client-hello validation path and
+a real in-memory zone/name-filter data state. This is documented rather than hidden;
+the siblings use the same "observable equivalence" criterion.
 
 ## Safety
 

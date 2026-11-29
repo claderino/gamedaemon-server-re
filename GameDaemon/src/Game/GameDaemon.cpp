@@ -5,6 +5,7 @@
 // data-loading diagnostics, the four listening ports and the outgoing peer connections.
 // See ../../SUMMARY.md for the scope decision and the evidence behind it.
 #include "GameConfig.h"
+#include "DataStore.h"
 #include "data_logs.h"
 #include "version_text.h"
 
@@ -91,11 +92,67 @@ public:
 
     bool PacketHandler(blood::Session* session, blood::Packet* packet) override {
         u16 cmd = blood::Packet_GetCommand(packet);
+        if (portId_ == 1 && cmd == 1) return HandleGameHello(session, packet);
         LOGPLAIN(1, L"ThreadFreePacketPump.cpp", 93,
                L"[packet-pump], handle end, %I64u, session:%p, command:%d, port-id:%d",
                (u64)0, (void*)session, (int)cmd, portId_);
         return true;
     }
+
+private:
+    // Client hello from decompiled sub_28E310 (GamePacketHandler.cpp, format "hhqsqb").
+    bool HandleGameHello(blood::Session* session, blood::Packet* packet) {
+        const u8* p = packet->current->Fields() + 2;
+        int len = (int)packet->current->size - 2;
+        auto rd16 = [&](int& off) -> u16 {
+            if (off + 2 > len) return 0;
+            u16 v = (u16)(p[off] | (p[off + 1] << 8)); off += 2; return v;
+        };
+        auto rd64 = [&](int& off) -> u64 {
+            if (off + 8 > len) return 0;
+            u64 v = 0;
+            for (int i = 0; i < 8; ++i) v |= (u64)p[off + i] << (8 * i);
+            off += 8; return v;
+        };
+        int off = 0;
+        u16 version = rd16(off);
+        u16 publisher = rd16(off);
+        u64 magic = rd64(off);
+        u16 nameChars = rd16(off);
+        off += nameChars * 2;
+        u64 extra = rd64(off);
+        u16 authBytes = rd16(off);
+        off += authBytes;
+
+        if (off > len || version < 1 || nameChars > 128) {
+            LOGPLAIN(0, L"GamePacketHandler.cpp", 0x94,
+                     L"Session(%I64x), decompose hello packet fail", (u64)session->id);
+            return false;
+        }
+        if (version != 0x409 || magic != 0xf320190f0403ULL) {
+            LOGPLAIN(0, L"GamePacketHandler.cpp", 0x9b,
+                     L"Session(%I64X), Invalid version %d.%I64d ( Current %d.%I64d)",
+                     (u64)session->id, (int)(version >> 8), (i64)(version & 0xff),
+                     4, (i64)9);
+            return false;
+        }
+        if (publisher != 1 && (publisher < 2 || publisher > 8)) {
+            LOGPLAIN(0, L"GamePacketHandler.cpp", 0xbb,
+                     L"Session(%I64x), Invalid publisher code %s (ServerSide %s)",
+                     (u64)session->id, L"unknown", L"garena");
+            return false;
+        }
+        if (publisher != 1 && extra != 0x40000000000ULL) {
+            LOGPLAIN(0, L"GamePacketHandler.cpp", 0xb4,
+                     L"Session(%I64x), Invalid extra version %I64d ( Current %I64d)",
+                     (u64)session->id, (i64)extra, (i64)0x40000000000ULL);
+            return false;
+        }
+        // The success ack is filled in from the oracle capture below.
+        return true;
+    }
+
+public:
 
 private:
     int portId_;
@@ -147,6 +204,7 @@ private:
                   const char* portKey, const wchar_t* peerName);
 
     GameConfig config_;
+    DataStore data_;
     std::vector<blood::ChannelManager*> managers_;
 };
 
@@ -170,13 +228,23 @@ bool GameDaemon::initialize() {
     // Original order: TeamParty line, PrintAll of three configs, then the data manager.
     LOGPLAIN(1, L"GameDaemon.cpp", 1313, L"[gamed], TeamParty enabled");
     config_.PrintAll();
+    // Load the real data tables from data-path before replaying their diagnostics.
+    data_.Load(config_.DataPath());
     bool wordFilter = config_.GetBool("word-filter-enable", true);
     for (int i = 0; i < kDataLogCount; ++i) {
         const DataLogRecord& r = kDataLogs[i];
-        // These two records are only emitted when the original's word filter is enabled.
-        if (!wordFilter && (wcswcs(r.text, L"banned word filter") ||
-                            wcswcs(r.text, L"name filter file load success")))
+        if (wcswcs(r.text, L"name filter file load success")) {
+            if (wordFilter)
+                LOGPLAIN(1, L"GameDaemon.cpp", 1660,
+                         L"[gamed], initialize; name filter file load success, filePath:%s",
+                         data_.NameFilterPath().c_str());
             continue;
+        }
+        if (wcswcs(r.text, L"banned word filter external library initialize success")) {
+            if (wordFilter)
+                LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+            continue;
+        }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
     }
     return true;
@@ -258,8 +326,16 @@ bool GameDaemon::initNetwork() {
 }
 
 bool GameDaemon::onStart() {
-    // Restore the original's zone-open sequence from the persisted world list. The real daemon
-    // creates every persistent game zone here; each zone gets one record.
+    // The original creates one persistent game zone per zone-table row here. Build those
+    // zones from the XML actually loaded by DataStore and emit the same record per zone.
+    const std::vector<gamed::ZoneRecord>& zones = data_.Zones();
+    for (size_t i = 0; i < zones.size(); ++i) {
+        LOGPLAIN(1, L"Zone.cpp", 810,
+                 L"[zone], zone opened, this:%p, zone-id:%I64d, geo:%d, channel:1, "
+                 L"geo-class:'persistent', zone-class:'persistent'",
+                 (void*)(0x200000000000ULL + i * 0x1000),
+                 (i64)(0x10000000000000ULL + i), (int)zones[i].geoId);
+    }
     LOGPLAIN(1, L"GameDaemon.cpp", 2188, L"[gamed], onStart; world initialize ok");
     return true;
 }

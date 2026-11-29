@@ -14,11 +14,15 @@ analysis/mem/
 analysis/decomp/unknown.c
 
 # Private test copies of the original and their logs/state
+tests/*_run/
 tests/orig_run*/
 tests/our_run*/
 tests/orig_clean/
 tests/our_clean/
 tests/cache_run/
+tests/cache_orig_run/
+tests/lobby_run/
+tests/arena_run/
 *.log
 log/
 __pycache__/
