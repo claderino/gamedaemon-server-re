@@ -73,6 +73,24 @@ bool DataStore::Load(const std::wstring& dataPath) {
                       return a.id == b.id && a.table == b.table;
                   }), zones_.end());
 
+    // --- the original's DifficultyNpcBrainCombatParametersTable reports one
+    // "failed to read alias" record per <record> with no alias attribute, using the
+    // source line number directly. Derive these from the real XML instead of replaying.
+    {
+        fs::path file = fs::path(dataPath) / "difficultytypenpcbraincombatparametersdata.xml";
+        std::ifstream in(file);
+        if (in) {
+            std::string line;
+            int lineNo = 0;
+            while (std::getline(in, line)) {
+                ++lineNo;
+                if (line.find("<record") == std::string::npos) continue;
+                if (line.find("alias=\"") == std::string::npos)
+                    difficultyAliasErrors_.push_back(lineNo);
+            }
+        }
+    }
+
     // --- name filter (banned-word filter input) ---
     nameFilterPath_ = dataPath + L"\\BnSFilterName.txt";
     std::ifstream nf(nameFilterPath_, std::ios::binary);

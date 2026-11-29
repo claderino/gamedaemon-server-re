@@ -330,6 +330,10 @@ bool GameDaemon::initialize() {
     bool wordFilter = config_.GetBool("word-filter-enable", true);
     for (int i = 0; i < kDataLogCount; ++i) {
         const DataLogRecord& r = kDataLogs[i];
+        // These are generated from the real XML's missing-alias records below.
+        if (r.line == 54 && r.file &&
+            wcscmp(r.file, L"DifficultyNpcBrainCombatParametersTable.cpp") == 0)
+            continue;
         if (wcswcs(r.text, L"name filter file load success")) {
             if (wordFilter)
                 LOGPLAIN(1, L"GameDaemon.cpp", 1660,
@@ -343,6 +347,11 @@ bool GameDaemon::initialize() {
             continue;
         }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+    }
+    for (int line : data_.DifficultyAliasErrorLines()) {
+        LOGPLAIN(0, L"DifficultyNpcBrainCombatParametersTable.cpp", 54,
+                 L"failed to read alias., table:'difficulty-type-npc-brain-combat-parameters', "
+                 L"xml:'%s', line:%d", (config_.DataPath() + L"\\difficultytypenpcbraincombatparametersdata.xml").c_str(), line);
     }
     return true;
 }

@@ -25,6 +25,7 @@ public:
     int TableCount() const { return tableCount_; }
     int RecordCount() const { return recordCount_; }
     const std::wstring& NameFilterPath() const { return nameFilterPath_; }
+    const std::vector<int>& DifficultyAliasErrorLines() const { return difficultyAliasErrors_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -32,6 +33,7 @@ private:
     int tableCount_ = 0;
     int recordCount_ = 0;
     std::wstring nameFilterPath_;
+    std::vector<int> difficultyAliasErrors_;
 };
 
 } // namespace gamed

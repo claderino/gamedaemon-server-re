@@ -212,6 +212,22 @@ matched 4/4 distinct frame types
 CACHE WIRE DIFFERENTIAL PASS
 ```
 
+## 12. Data diagnostics derived from real XML
+
+The 38 `DifficultyNpcBrainCombatParametersTable.cpp,54 failed to read alias`
+records are no longer replayed: `DataStore::Load` scans
+`difficultytypenpcbraincombatparametersdata.xml` and derives one record per
+`<record>` element missing an `alias` attribute, using the actual source line.
+Verification:
+
+```
+XML records missing alias: 38
+original error records: 38
+original 38 [4, 5, 6, 7, 8]
+reconstruction 38 [4, 5, 6, 7, 8]
+identical: True
+```
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic
