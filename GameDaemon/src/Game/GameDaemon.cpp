@@ -362,6 +362,8 @@ bool GameDaemon::initialize() {
             continue;
         if (r.line == 8406 && wcswcs(r.text, L"postprocNewbieCare"))
             continue;
+        if (r.line == 17867 && wcswcs(r.text, L"validateContentsEscapePenalty"))
+            continue;
         if (wcswcs(r.text, L"name filter file load success")) {
             if (wordFilter)
                 LOGPLAIN(1, L"GameDaemon.cpp", 1660,
@@ -375,6 +377,11 @@ bool GameDaemon::initialize() {
             continue;
         }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+    }
+    for (size_t i = 0; i < data_.PenaltyScores().size(); ++i) {
+        LOGPLAIN(1, L"DataManager.cpp", 17867,
+                 L"[data], validateContentsEscapePenalty, contents-type:%d, penalty-score:%d",
+                 (int)(i + 1), data_.PenaltyScores()[i]);
     }
     for (const gamed::DataStore::NewbieCare& n : data_.NewbieCareRecords()) {
         LOGPLAIN(0, L"DataManager.cpp", 8406,

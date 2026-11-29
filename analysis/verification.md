@@ -265,6 +265,21 @@ ARENA WIRE DIFFERENTIAL PASS
 All three peer protocols — cache, lobby and arena — now have byte-identical frame
 differentials against the original daemon.
 
+## 15. Contents-escape diagnostics derived from XML
+
+The four `DataManager.cpp,17867 validateContentsEscapePenalty` records are now
+generated from `contentsescapepenaltydata.xml` (record index + penalty-score):
+
+```
+... contents-type:1, penalty-score:6000
+... contents-type:2, penalty-score:6000
+... contents-type:3, penalty-score:6000
+... contents-type:4, penalty-score:6000
+```
+
+This matches the original oracle log record-for-record. 48 diagnostics are now
+derived from real XML data rather than replayed.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

@@ -28,6 +28,7 @@ public:
     const std::vector<int>& DifficultyAliasErrorLines() const { return difficultyAliasErrors_; }
     struct NewbieCare { int id; std::wstring alias; };
     const std::vector<NewbieCare>& NewbieCareRecords() const { return newbieCare_; }
+    const std::vector<int>& PenaltyScores() const { return penaltyScores_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -37,6 +38,7 @@ private:
     std::wstring nameFilterPath_;
     std::vector<int> difficultyAliasErrors_;
     std::vector<NewbieCare> newbieCare_;
+    std::vector<int> penaltyScores_;
 };
 
 } // namespace gamed

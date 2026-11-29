@@ -91,6 +91,22 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- contents-escape penalty rows: the original logs one per XML record,
+    // with contents-type being the 1-based record index.
+    {
+        fs::path file = fs::path(dataPath) / "contentsescapepenaltydata.xml";
+        std::ifstream in(file);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            const std::regex rec("<record\\b[^>]*/?>");
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), rec);
+                 it != std::sregex_iterator(); ++it) {
+                std::string score = Attr(it->str(), "penalty-score");
+                if (!score.empty()) penaltyScores_.push_back(atoi(score.c_str()));
+            }
+        }
+    }
+
     // --- newbie-care rows that the original reports as having an invalid reward ---
     {
         fs::path file = fs::path(dataPath) / "newbiecaredata.xml";
