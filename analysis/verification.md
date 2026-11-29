@@ -317,6 +317,14 @@ GameDaemon.cpp,2545 ... bias(minutes):60
 
 Both records match the original oracle log and are no longer constants.
 
+## 20. Full startup differential with real peers (current)
+
+With all three private peers live, the current normalized startup differential is
+**2833/2903 = 97.59%** identical (the earlier 99.40% figure was the no-peer prefix;
+an intermediate ordering regression dropped it to 25.95% and was fixed by emitting
+XML-derived records in-place). The remaining mismatches are all in the peer
+handshake tail (locale/peer channel record ordering), not in config or data tables.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

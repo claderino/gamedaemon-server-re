@@ -190,7 +190,7 @@ bool DataStore::Load(const std::wstring& dataPath) {
     }
 
     // --- name filter (banned-word filter input) ---
-    nameFilterPath_ = dataPath + L"\\BnSFilterName.txt";
+    nameFilterPath_ = dataPath + L"BnSFilterName.txt";
     std::ifstream nf(nameFilterPath_, std::ios::binary);
     if (nf) {
         std::string line;
