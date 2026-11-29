@@ -17,9 +17,9 @@ Both files: 7,020 bytes, SHA256
 ## 2. Startup log differential
 
 * Oracle: original private copy on offset +40000 (`tests/orig_clean`), config with
-  every optional peer disabled, log `gamed(20261129-140822,22844)20261129-14_01.log`.
+  every optional peer disabled, log `gamed(20261129-141456,22844)20261129-14_01.log`.
 * Reconstruction: `tests/our_clean`, offset +24000, log
-  `gamed(20261129-142546,21288)20261129-14.log`.
+  `gamed(20261129-143029,21288)20261129-14.log`.
 * Command:
 
 ```
