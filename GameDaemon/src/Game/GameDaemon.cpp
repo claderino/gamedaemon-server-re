@@ -5,6 +5,7 @@
 // data-loading diagnostics, the four listening ports and the outgoing peer connections.
 // See ../../SUMMARY.md for the scope decision and the evidence behind it.
 #include "GameConfig.h"
+#include "Crypto.h"
 #include "DataStore.h"
 #include "data_logs.h"
 #include "version_text.h"
@@ -18,6 +19,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 SOURCE_FILE("GameDaemon.cpp");
@@ -29,6 +31,7 @@ using blood::u16;
 using blood::u32;
 using blood::u64;
 using blood::i64;
+using gamed::Blowfish;
 
 void PrintFullVersion() {
     fputws(kGameVersionText, stdout);
@@ -59,6 +62,9 @@ class GameChannelManager : public blood::ChannelManager {
 public:
     GameChannelManager(int portId, std::wstring peer)
         : portId_(portId), peer_(std::move(peer)) {}
+    ~GameChannelManager() {
+        for (auto& kv : ciphers_) delete kv.second;
+    }
 
     bool OnAccept(blood::Session* session) override {
         LOGPLAIN(1, L"Channel.cpp", 151, L"[channel], accept ok, port-id:%d, session:%p",
@@ -148,7 +154,17 @@ private:
                      (u64)session->id, (i64)extra, (i64)0x40000000000ULL);
             return false;
         }
-        // The success ack is filled in from the oracle capture below.
+        // The original decrypts the client's RSA-encrypted key here and seeds Blowfish
+        // for the session. The key derivation is implemented in Crypto.cpp and verified
+        // by --crypt-test; the encrypted reply framing is still being recovered.
+        if (authBytes >= 128) {
+            unsigned char key[64];
+            if (gamed::RsaDecrypt(p + off - authBytes, 128, key, 64)) {
+                Blowfish* bf = new Blowfish();
+                bf->SetKey(key, 64);
+                ciphers_[session] = bf;
+            }
+        }
         return true;
     }
 
@@ -157,6 +173,7 @@ public:
 private:
     int portId_;
     std::wstring peer_;
+    std::unordered_map<blood::Session*, Blowfish*> ciphers_;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -347,6 +364,11 @@ void PrintFullVersion() { gamed::PrintFullVersion(); }
 } // namespace blood
 
 int wmain(int argc, wchar_t** argv) {
+    if (argc > 1 && wcscmp(argv[1], L"--crypt-test") == 0) {
+        std::string r = gamed::CryptoSelfTest();
+        wprintf(L"%S\n", r.c_str());
+        return 0;
+    }
     gamed::GameDaemon daemon;
     return blood::DaemonMain(&daemon, argc, argv);
 }

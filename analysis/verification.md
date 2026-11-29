@@ -100,6 +100,22 @@ Only the private test PIDs ever bound 34100/44100/44101/64100 (reconstruction) a
   are peer-handshake specifics). The earlier clean-prefix run with no peers was
   99.40% identical.
 
+## 6. Cipher recovery (this pass)
+
+Recovered the RSA private key blob from the unpacked image (RVA `0x591aa0`)
+and implemented RSA-1024 modular exponentiation plus standard Blowfish in
+`src/Game/Crypto.{h,cpp}`. Verified with an independently generated ciphertext:
+
+```
+GameDaemon.exe --crypt-test
+RSA+Blowfish self-test PASS
+```
+
+The recovered key decrypts to the known 64-byte test key and Blowfish
+encrypt/decrypt round-trips. `HandleGameHello` now derives the session Blowfish
+key from a 128-byte RSA auth field. `GameDaemon.exe --version` remains
+byte-identical (SHA256 `78C28CAF…D59A`).
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

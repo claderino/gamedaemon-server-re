@@ -89,9 +89,12 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * Real peer handshakes were exercised against private copies of the
   reconstructed/original CacheDaemon, LobbyDaemon and ArenaLobby on offset
   ports; the original reaches its fully running state (68k+ simulation records).
-* The remaining blocker for byte-exact gameplay replies is the encrypted
-  packet-buffer handshake (`FUN_7ff78b5f24d0`, format `hb`, `PacketBuffer.cpp,0x3c7`):
-  reconstructing the packed cipher is out of scope for this pass.
+* The RSA private key and Blowfish were recovered from the unpacked image and
+  reimplemented in `src/Game/Crypto.{h,cpp}`; `--crypt-test` verifies the
+  recovered key and cipher independently (`RSA+Blowfish self-test PASS`).
+  The remaining blocker for byte-exact gameplay replies is only the encrypted
+  frame layout of the ack (`FUN_7ff78b5f24d0`, format `hb`,
+  `PacketBuffer.cpp,0x3c7`), not the ciphers themselves.
 
 ## Scope decisions
 
