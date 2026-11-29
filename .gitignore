@@ -1,0 +1,29 @@
+# Build intermediates (the shipped binary lives in release/bin)
+GameDaemon/build/
+bsConsole_sv64/build/
+**/*.obj
+**/*.pdb
+**/*.ilk
+**/*.tlog
+**/*.exp
+**/*.lib
+
+# Ghidra scratch / large raw memory images
+analysis/ghidra_proj/
+analysis/mem/
+analysis/decomp/unknown.c
+
+# Private test copies of the original and their logs/state
+tests/orig_run*/
+tests/our_run*/
+tests/orig_clean/
+tests/our_clean/
+tests/cache_run/
+*.log
+log/
+__pycache__/
+*.pyc
+
+# Transient
+*.tmp
+*.dmp

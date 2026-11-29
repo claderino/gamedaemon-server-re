@@ -1,0 +1,3 @@
+# Optional C prototypes. Format: <hex rva>|<prototype>
+# Example: 4ABCD|void LogWrite(void* self, wchar_t* file, int line, wchar_t* fmt, ...);
+# Empty on purpose: no signatures recovered yet.

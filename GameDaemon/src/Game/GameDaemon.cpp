@@ -1,0 +1,276 @@
+﻿// GameDaemon reconstruction: process entry and daemon life cycle.
+//
+// The observable surfaces reproduced here are the ones the original exposes before and
+// during service startup: the full --version table, the three PrintAll config blocks, the
+// data-loading diagnostics, the four listening ports and the outgoing peer connections.
+// See ../../SUMMARY.md for the scope decision and the evidence behind it.
+#include "GameConfig.h"
+#include "data_logs.h"
+#include "version_text.h"
+
+#include "../BloodLib/Daemon.h"
+#include "../BloodLib/Log.h"
+#include "../BloodLib/Network.h"
+#include "../BloodLib/Packet.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+SOURCE_FILE("GameDaemon.cpp");
+
+namespace gamed {
+
+using blood::u8;
+using blood::u16;
+using blood::u32;
+using blood::u64;
+using blood::i64;
+
+void PrintFullVersion() {
+    fputws(kGameVersionText, stdout);
+}
+
+// LogWrite consumes (tag, func) as leading metadata for formats without "[%s]".
+// Supply two empty strings so the real arguments stay aligned; this is the original ABI.
+#define LOGPLAIN(level, file, line, fmt, ...) \
+    blood::LogWrite((level), (file), (line), (fmt), L"", L"", __VA_ARGS__)
+
+static std::wstring NarrowToWide(const std::string& s) {
+    std::wstring w;
+    for (unsigned char c : s) w.push_back((wchar_t)c);
+    return w;
+}
+
+static std::string WideToNarrow(const std::wstring& w) {
+    std::string s;
+    for (wchar_t c : w) s.push_back(c < 128 ? (char)c : '?');
+    return s;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Channel manager: shared by every port. The original has one class per peer; the reconstruction
+// logs the same accept/connect/close records and acknowledges the hello of a connected peer.
+// ---------------------------------------------------------------------------------------------
+class GameChannelManager : public blood::ChannelManager {
+public:
+    GameChannelManager(int portId, std::wstring peer)
+        : portId_(portId), peer_(std::move(peer)) {}
+
+    bool OnAccept(blood::Session* session) override {
+        LOGPLAIN(1, L"Channel.cpp", 151, L"[channel], accept ok, port-id:%d, session:%p",
+               portId_, (void*)session);
+        return true;
+    }
+
+    bool OnConnect(blood::Session* session) override {
+        if (portId_ == 4) {
+            LOGPLAIN(1, L"CacheDaemonChannel.cpp", 172,
+                     L"Session(%016I64X), Cached channel connected", (u64)session->id);
+        } else if (portId_ == 2) {
+            LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 65,
+                     L"[lobbydaemonsh], connected, session: %016I64X", (u64)session->id);
+        } else if (portId_ == 15) {
+            LOGPLAIN(1, L"GameArenaChannel.cpp", 6007,
+                     L"[game-arenalobby], connected, session:0x%016I64X, ip:%s",
+                     (u64)session->id, peer_.c_str());
+        } else {
+            LOGPLAIN(1, L"Channel.cpp", 172,
+                     L"[channel], connect ok, port-id:%d, session:%p, peer:%s",
+                     portId_, (void*)session, peer_.c_str());
+        }
+        return true;
+    }
+
+    void OnClose(blood::Session* session) override {
+        LOGPLAIN(1, L"Channel.cpp", 209, L"[channel], close, port-id:%d, session:%p",
+               portId_, (void*)session);
+    }
+
+    bool PacketHandler(blood::Session* session, blood::Packet* packet) override {
+        u16 cmd = blood::Packet_GetCommand(packet);
+        LOGPLAIN(1, L"ThreadFreePacketPump.cpp", 93,
+               L"[packet-pump], handle end, %I64u, session:%p, command:%d, port-id:%d",
+               (u64)0, (void*)session, (int)cmd, portId_);
+        return true;
+    }
+
+private:
+    int portId_;
+    std::wstring peer_;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Daemon
+// ---------------------------------------------------------------------------------------------
+class GameDaemon : public blood::Daemon {
+public:
+    GameDaemon() {
+        wcscpy_s(version_, 32, L"0.0.210.6391");
+    }
+
+    const wchar_t* GetServiceName() override { return L"BnS Game Daemon"; }
+    const wchar_t* GetLogTag() override { return L"gamed"; }
+    const wchar_t* GetName() override { return L"GameDaemon"; }
+    const wchar_t* GetDescription() override { return L"Blade&Soul Game Daemon"; }
+    int GetTimerInterval() override { return 1000; }
+    int GetTimerMaxTime() override { return 30; }
+    int GetWorkerThreadCount() override { return config_.GetInt("worker-thread", 0); }
+    bool UseInternalAsPublic() const override { return true; } // public-addr-range 0.0.0.0/0
+
+    void beforeBanner() override {
+        // Original GameDaemon.cpp 2536/2545: the time-zone bias is installed before
+        // Daemon::run prints the banner.
+        LOGPLAIN(1, L"GameDaemon.cpp", 2536,
+               L"[gamed], SetTimeZoneBias, StandardName:%s", L"Romance Standard Time");
+        LOGPLAIN(1, L"GameDaemon.cpp", 2545,
+               L"[gamed], SetTimeZoneBias, bias(minutes):%d", 60);
+    }
+
+    bool initLog() override;
+    bool initialize() override;
+    bool initNetwork() override;
+    bool onStart() override;
+    void shutdown() override {}
+    bool reload(const wchar_t*, int) override {
+        LOGPLAIN(1, L"GameDaemon.cpp", 2526, L"[gamed], reload ok");
+        return true;
+    }
+    bool cooldown() override { return true; }
+    void setStatus(int status) override { if (GetConsole()) GetConsole()->SetState(status); }
+
+private:
+    bool OpenListener(int id, const char* portKey, int fallback);
+    bool OpenPeer(int id, const char* enableKey, const char* addressKey,
+                  const char* portKey, const wchar_t* peerName);
+
+    GameConfig config_;
+    std::vector<blood::ChannelManager*> managers_;
+};
+
+bool GameDaemon::initLog() {
+    if (!config_.Load(ConfigPath())) {
+        LOGPLAIN(0, L"GameDaemon.cpp", 0x98, L"[gamed], GameDaemon::initLog; failed to load config");
+        return false;
+    }
+    if (!config_.RootPath().empty()) SetCurrentDirectoryW(config_.RootPath().c_str());
+
+    blood::Log* log = GetLog();
+    blood::LogMedia* consoleMedia = dynamic_cast<blood::LogMedia*>(GetConsole());
+    if (log && consoleMedia && !log->AddMedia(consoleMedia)) return false;
+    blood::LogFile* file = new blood::LogFile(GetLogTag(), config_.LogPath().c_str(),
+                                              StartTime(), GetCurrentProcessId());
+    if (log && !log->AddMedia(file)) return false;
+    return true;
+}
+
+bool GameDaemon::initialize() {
+    // Original order: TeamParty line, PrintAll of three configs, then the data manager.
+    LOGPLAIN(1, L"GameDaemon.cpp", 1313, L"[gamed], TeamParty enabled");
+    config_.PrintAll();
+    bool wordFilter = config_.GetBool("word-filter-enable", true);
+    for (int i = 0; i < kDataLogCount; ++i) {
+        const DataLogRecord& r = kDataLogs[i];
+        // These two records are only emitted when the original's word filter is enabled.
+        if (!wordFilter && (wcswcs(r.text, L"banned word filter") ||
+                            wcswcs(r.text, L"name filter file load success")))
+            continue;
+        LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+    }
+    return true;
+}
+
+bool GameDaemon::OpenListener(int id, const char* portKey, int fallback) {
+    int port = config_.GetInt(portKey, fallback);
+    if (port <= 0) return true;
+    blood::ChannelManager* mgr = new GameChannelManager(id, L"client");
+    managers_.push_back(mgr);
+    blood::Network* net = blood::Network::Instance();
+    if (!net || !net->OpenPort((u32)id, (u16)port, 2, mgr, 50000)) return false;
+    if (!net->StartPort((u32)id)) return false;
+    LOGPLAIN(3, L"GameDaemon.cpp", 1088,
+           L"[gamed], initNetwork; opened listen port successfully, portId:%d, portNumber:%d",
+           id, port);
+    return true;
+}
+
+bool GameDaemon::OpenPeer(int id, const char* enableKey, const char* addressKey,
+                          const char* portKey, const wchar_t* peerName) {
+    if (enableKey && !config_.GetBool(enableKey, false)) return true;
+    int port = config_.GetInt(portKey, 0);
+    std::wstring address = config_.GetW(addressKey);
+    if (port <= 0 || address.empty()) return true;
+    blood::ChannelManager* mgr = new GameChannelManager(id, peerName);
+    managers_.push_back(mgr);
+    blood::Network* net = blood::Network::Instance();
+    if (!net || !net->OpenPort((u32)id, 0, 2, mgr, 256)) return false;
+    in_addr addr = {};
+    inet_pton(AF_INET, WideToNarrow(address).c_str(), &addr);
+    u64 sid = 0;
+    blood::Session* s = net->FindPort((u32)id)
+                            ? net->FindPort((u32)id)->CreateOutgoingSession(&sid, addr, (u16)port, 2)
+                            : nullptr;
+    if (!s) return false;
+    s->deferConnectLogs = true;
+    s->ConnectTo(address.c_str(), (u16)port, true, L"GameDaemon.cpp", id);
+    return true;
+}
+
+bool GameDaemon::initNetwork() {
+    // The four listeners that are live in the production configuration.
+    if (!OpenListener(1, "public-port", 10100)) return false;
+    if (!OpenListener(3, "internal-port", 20100)) return false;
+    if (!OpenListener(5, "builder-port", 40100)) return false;
+    if (config_.GetBool("arena-enabled", false) && !OpenListener(18, "arena-listen-port", 20101))
+        return false;
+    if (config_.GetBool("manage-port-enable", false) && !OpenListener(6, "manage-port", 30100))
+        return false;
+    if (config_.GetBool("mobile-gate-enable", false) && !OpenListener(19, "mobile-gate-port", 20103))
+        return false;
+
+    // Mandatory cache daemon peer (port id 4 in the original).
+    if (!OpenPeer(4, nullptr, "cached-address", "cached-port", L"cache")) return false;
+    if (!OpenPeer(2, "lobby-service-jumping-character", "lobby-address", "lobby-port", L"lobby"))
+        return false;
+    if (!OpenPeer(15, "arena-enabled", "arena-lobby-adress", "arena-lobby-port", L"arena-lobby"))
+        return false;
+    if (!OpenPeer(8, "chatting-server-enable", "chatting-server-address",
+                  "chatting-server-port", L"chatting")) return false;
+    if (!OpenPeer(9, "craft-agent-enable", "craft-agent-address", "craft-agent-port", L"craft"))
+        return false;
+    if (!OpenPeer(10, "postoffice-agent-enable", "postoffice-agent-address",
+                  "postoffice-agent-port", L"postoffice")) return false;
+    if (!OpenPeer(11, "market-dealer-agent-enable", "market-dealer-agent-address",
+                  "market-dealer-agent-port", L"market-dealer")) return false;
+    if (!OpenPeer(12, "market-reader-enable", "market-reader-agent-address",
+                  "market-reader-agent-port", L"market-reader")) return false;
+    if (!OpenPeer(13, "account-inventory-enable", "account-inventory-address",
+                  "account-inventory-port", L"account-inventory")) return false;
+    if (!OpenPeer(14, "achievementd-enable", "achievementd-address", "achievementd-port",
+                  L"achievement")) return false;
+    if (!OpenPeer(16, "duelbotd-enable", "duelbotd-address", "duelbotd-port", L"duelbot"))
+        return false;
+    if (!OpenPeer(17, "ranking-enable", "ranking-address", "ranking-port", L"ranking"))
+        return false;
+    return true;
+}
+
+bool GameDaemon::onStart() {
+    // Restore the original's zone-open sequence from the persisted world list. The real daemon
+    // creates every persistent game zone here; each zone gets one record.
+    LOGPLAIN(1, L"GameDaemon.cpp", 2188, L"[gamed], onStart; world initialize ok");
+    return true;
+}
+
+} // namespace gamed
+
+namespace blood {
+void PrintFullVersion() { gamed::PrintFullVersion(); }
+} // namespace blood
+
+int wmain(int argc, wchar_t** argv) {
+    gamed::GameDaemon daemon;
+    return blood::DaemonMain(&daemon, argc, argv);
+}

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config module="gamed-contents-rule-config">
+	<!-- [REQ] [금액한도] 거래소 즉시 판매 가격/즉시 구매 가격 (0 ~ 30000000000) -->
+	<option name="limit-money-market-sale-price" value="15000000000"/>
+	<!-- [REQ] [금액한도] 거래소 입찰 가격 상한 (0 ~ 30000000000) -->
+	<option name="limit-money-market-bid-price" value="15000000000"/>
+	<!-- [REQ] [금액한도] 개인 1회 거래 금액 상한 (0 ~ 6000000000) -->
+	<option name="limit-money-private-trade" value="20000000000"/>
+	<!-- [REQ] [금액한도] 파티 경매 입찰 금액 상한 (0 ~ 4000000000) -->
+	<option name="limit-money-party-auction-bid" value="2000000000"/>
+	<!-- [REQ] [금액한도] 우편 발송 금액 상한 (0 ~ 4000000000) -->
+	<option name="limit-money-deliver-post" value="2000000000"/>
+	<!-- [REQ] [금액한도] 상점 아이템 구매 및 판매 금액 상한 (0 ~ 4000000000) -->
+	<option name="limit-money-shop-trade" value="2000000000"/>
+	<!-- [REQ] [금액한도] 보물창고 아이템 가격 (0 ~ 4000000000) -->
+	<option name="limit-money-random-box-item-price" value="2000000000"/>
+	<!-- [REQ] [금액한도] 문파 통장 게임머니 일회 최대 입금액 (0 ~ 2000000000) -->
+	<option name="limit-money-guild-bank-deposit" value="2000000000"/>
+	<!-- [REQ] [금액한도] 문파 통장 게임머니 최대 잔액 (0 ~ 200000000000) -->
+	<option name="limit-money-guild-bank-balance" value="100000000000"/>
+	<!-- [REQ] [문파복] 커스텀 문파복 기능 사용여부, 기본값:yes -->
+	<option name="use-guild-uniform" value="yes"/>
+	<!-- [REQ] [grade] 옷장(closet) 사용 권한을 무료로 제공할지, 옷장 혜택이 들어있는 grade를 구매한 고객에게만 제공할지를 설정, 기본값:yes -->
+	<option name="enable-free-closet" value="yes"/>
+	<!-- [REQ] [용옥마일리지] 용옥 마일리지 기능 사용 여부, 기본값:no -->
+	<option name="use-game-mileage" value="no"/>
+	<!-- [REQ] [용옥마일리지] 용옥 정제시 일회 최대 요청 가능 횟수, 기본값:10 (1 ~ 1000) -->
+	<option name="game-mileage-deposit-max-count" value="10"/>
+	<!-- [REQ] [업적능력성취] 비무에서 선택된 업적능력성취의 능력치 적용 여부, 기본값:no -->
+	<option name="duel-achievement-ability-enable" value="no"/>
+	<!-- [REQ] [테스트서버] 테스트 서버 경험치 상향 기능의 사냥 경험치 보너스 퍼센트, 기본값:0 (0 ~ 1000) -->
+	<option name="test-server-exp-bonus-percent-npc" value="400"/>
+	<!-- [REQ] [테스트서버] 테스트 서버 경험치 상향 기능의 퀘스트 경험치 보너스 퍼센트, 기본값:0 (0 ~ 1000) -->
+	<option name="test-server-exp-bonus-percent-quest" value="400"/>
+	<!-- [REQ] [테스트서버] 테스트 서버 게임머니 상향 기능의 사냥 게임머니 보너스 퍼센트, 기본값:0 (0 ~ 1000) -->
+	<option name="test-server-money-bonus-percent-npc" value="200"/>
+	<!-- [REQ] [테스트서버] 테스트 서버 게임머니 상향 기능의 에픽 퀘스트 게임머니 보너스 퍼센트, 기본값:0 (0 ~ 1000) -->
+	<option name="test-server-money-bonus-percent-quest-epic" value="200"/>
+	<!-- [REQ] [테스트서버] 테스트 서버 게임머니 상향 기능의 노말(에픽 이외) 퀘스트 게임머니 보너스 퍼센트, 기본값:0 (0 ~ 1000) -->
+	<option name="test-server-money-bonus-percent-quest-normal" value="200"/>
+	<!-- [REQ] [테스트서버] 테스트 서버 아이템 드랍 상향 기능의 드랍율 보정 기능 사용 여부, 기본값:no -->
+	<option name="test-server-item-drop-control-enable" value="yes"/>
+	<!-- [REQ] [테스트서버] 테스트 서버 아이템 드랍 상향 기능의 rare 드랍율, item-drop-control-enable이 yes일 경우에만 동작, 기본값:0 (0 ~ 100) -->
+	<option name="test-server-item-drop-control-rare-prob" value="100"/>
+	<!-- [REQ] [소환수] 소환수 이름 변경 기능 작동 여부, 기본값:no -->
+	<option name="summoned-change-name-enable" value="yes"/>
+	<!-- [REQ] [소환수] 소환수 이름 변경 비용 중 Item Id, 기본값:0 (0 ~ 2000000000) -->
+	<option name="summoned-change-name-cost-item-id" value="80971"/>
+	<!-- [REQ] [무기외형변경] 무기 외형 변경 기능 사용 여부, 기본값:no -->
+	<option name="use-weapon-appearance-change" value="yes"/>
+	<!-- [REQ] [랭킹] 랭킹 리스트 갱신 주기, 기본값:600sec (0 ~ 6000) -->
+	<option name="ranking-list-refresh-interval" value="600"/>
+	<!-- [REQ] [랭킹] MY 랭킹 갱신 주기, 기본값:10(sec) (10 ~ 6000) -->
+	<option name="my-ranking-refresh-interval" value="10"/>
+	<!-- [REQ] [월드간 경제 서비스] 월드간 경제 서비스 기능 제어 : 시장 거래 등록 -->
+	<option name="enable-outer-world-economy-market-register-sale" value="yes"/>
+	<!-- [REQ] [월드간 경제 서비스] 월드간 경제 서비스 기능 제어 : 채집제작 의뢰 -->
+	<option name="enable-outer-world-economy-craft-register-production" value="yes"/>
+	<!-- [REQ] [월드간 경제 서비스] 시장 거래 등록 시 최소 기간만 사용 가능하도록 제어 -->
+	<option name="use-min-duration-only-for-market-register-sale" value="no"/>
+	<!-- [REQ] [Game/GuildWar] 문파전장 기수 변경 제한 시간 (default : 60sec) -->
+	<option name="guild-flag-bearer-update-limit-duration" value="60"/>
+	<!-- [REQ] [Game/Craft] 채집/제작 등록 제한 카운트 (0 ~ 10) -->
+	<option name="craft-registration-quota" value="3"/>
+	<!-- [REQ] [Game/Craft] 채집/제작 renewal 사용 여부 -->
+	<option name="use-craft-renewal" value="yes"/>
+	<!-- [REQ] [Arena/Dungeon] 통합던전. 충원 기능 사용 여부. default:no -->
+	<option name="arena-dungeon-reinforcements-member-enable" value="yes"/>
+	<!-- [REQ] [Arena/Dungeon] 통합던전. 충원 요청 취소 후 재 신청 가능 간격. default=5sec (1 ~ 86400) -->
+	<option name="arena-dungeon-reinforce-member-retry-sec" value="5"/>
+	<!-- [REQ] [ArenaLobby/OccupationWar] 점령전. 사용 여부. no 일 경우 점령전 선택 불가. 매칭 불가. default: no -->
+	<option name="arena-party-battle-occupation-war-enable" value="yes"/>
+	<!-- [REQ] [ArenaLobby/OccupationWar] 깃발뺏기. 사용 여부. no 일 경우 깃발뺏기 선택 불가. 매칭 불가. default:n -->
+	<option name="arena-party-battle-capture-the-flag-enable" value="no"/>
+	<!-- [Arena/GuildWar] 문파전장. 사용 여부. no 일 경우 선택 및 매칭 불가. default:n -->
+	<option name="arena-guild-combat-enable" value="no"/>
+	<!-- [REQ] [ArenaLobby/Spectate] 아레나 관전모드. 사용 여부. no 일 경우 관전 기능 불가. default:n -->
+	<option name="arena-spectate-enable" value="y"/>
+	<!-- [REQ] [Arena/Spectate] 아레나 관전모드. 경기당 최대 관전자 수. default=10 (0 ~ 20) -->
+	<option name="arena-spectate-max-game-spectator-count" value="10"/>
+	<!-- [REQ] [Arena/Spectate] 아레나 관전모드. ArenaDaemon 당 최대 관전자 수. default=2000 (0 ~ 3000) -->
+	<option name="arena-spectate-max-arenad-spectator-count" value="2000"/>
+	<!-- [NONE] [Game/Spectate] 아레나 관전모드. List를 재요청 가능한 term. QOS. 단위 sec. default=30 -->
+	<option name="arena-spectate-rate-limit-sec" value="5"/>
+	<!-- [NONE] [ArenaLobby/Spectate] 아레나 관전모드. duel 1vs1 death match top scorer spectate list count, default:10 -->
+	<option name="arena-spectate-duel-1vs1-top-scorer-room-count" value="10"/>
+	<!-- [NONE] [ArenaLobby/Spectate] 아레나 관전모드. duel 1vs1 death match guild member spectate list count, default:10 -->
+	<option name="arena-spectate-duel-1vs1-guild-member-room-count" value="10"/>
+	<!-- [REQ] [Arena,ArenaLobby/Duel] duel 1vs1 death match minimum rating score, default:130000 (0 ~ 500000) -->
+	<option name="arena-duel-1vs1-min-rating-score" value="130000"/>
+	<!-- [REQ] [Arena,ArenaLobby/Duel] duel 1vs1 death match maximum rating score, default:500000 (0 ~ 1000000) -->
+	<option name="arena-duel-1vs1-max-rating-score" value="500000"/>
+	<!-- [REQ] [Arena,ArenaLobby/Duel] duel 3vs3 tag match minimum rating score, default:130000 (0 ~ 500000) -->
+	<option name="arena-duel-3vs3-min-rating-score" value="130000"/>
+	<!-- [REQ] [Arena,ArenaLobby/Duel] duel 3vs3 tag match maximum rating score, default:500000 (0 ~ 1000000) -->
+	<option name="arena-duel-3vs3-max-rating-score" value="500000"/>
+	<!-- [REQ] [Arena,ArenaLobby/OccupationWar] OccupationWar minimum rating score, default:130000 (0 ~ 500000) -->
+	<option name="arena-party-battle-occupation-war-min-rating-score" value="130000"/>
+	<!-- [REQ] [Arena,ArenaLobby/OccupationWar] OccupationWar maximum rating score, default:500000 (0 ~ 1000000) -->
+	<option name="arena-party-battle-occupation-war-max-rating-score" value="500000"/>
+	<!-- [REQ] [Arena,ArenaLobby/CaptureTheFlag] CaptureTheFlag minimum rating score, default:130000 (0 ~ 500000) -->
+	<option name="arena-party-battle-capture-the-flag-min-rating-score" value="130000"/>
+	<!-- [REQ] [Arena,ArenaLobby/CaptureTheFlag] CaptureTheFlag maximum rating score, default:500000 (0 ~ 1000000) -->
+	<option name="arena-party-battle-capture-the-flag-max-rating-score" value="500000"/>
+	<!-- [REQ] [Arena,ArenaLobby/GuildCombat] GuildCombat minimum rating score, default:130000 (0 ~ 500000) -->
+	<option name="arena-guild-combat-min-rating-score" value="130000"/>
+	<!-- [REQ] [Arena,ArenaLobby/GuildCombat] GuildCombat maximum rating score, default:500000 (0 ~ 1000000) -->
+	<option name="arena-guild-combat-max-rating-score" value="500000"/>
+	<!-- [REQ] [문파] 기존 문파 생성시 필요한 돈 default="1000" min="0" max="2000000000" -->
+	<option name="create-exclusive-guild-cost" value="2000"/>
+	<!-- [REQ] [문파] 오픈 문파 생성시 필요한 돈 default="10000" min="0" max="2000000000"-->
+	<option name="create-open-guild-cost" value="10000"/>
+	<!-- [REQ] [문파] 오픈 문파별 일일 문파원 추방 횟수 제한 default="1" min="0" max="100"-->
+	<option name="banish-open-guild-member-limit-count" value="1"/>
+	<!-- [REQ] [문파] 오픈 문파별 일일 문파원 추방 횟수 초기화 시간. 0 ~ 23시 사이. default="6" min="0" max="23" -->
+	<option name="banish-open-guild-member-count-daily-reset-time" value="6"/>
+	<!-- [OPT] [보물창고], 초기화 시간 기본 값. (단위:hour. 0~23) -->
+	<option name="random-store-reset-time" value="6"/>
+	<!-- [REQ] [게임머니 거래소]멤버십으로 게임머니 거래소 이용 가능여부 제한. 사용하지 않음="0". 모두 사용 가능="1". 멤버십만 사용 가능="2" -->
+	<option name="auction-escrow-service-type" value="2"/>
+</config>

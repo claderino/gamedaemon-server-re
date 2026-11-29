@@ -1,0 +1,634 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<config module='gamed'>
+
+	<!-- ${host} ${type} -->
+
+	<!-- ==== path ==== -->
+	<!-- [REQ] full root path -->
+	<option name='root-path' value='D:\Service\GameDaemon01\'/>
+	<!-- [REQ] full log path -->
+	<option name='log-path' value='D:\log\GameDaemon01\'/>
+	<!-- [REQ] full data path  -->
+	<option name='data-path' value='D:\BnSFindings\scratch\gui-workingtree\server-files\'/>
+
+	<!-- ==== certification ==== -->
+	<!-- [REQ] certification file path -->
+	<option name='cert' value='D:\service\DBConfig\Gamed01.cfg'/>
+
+	<!-- ==== locale configuration ==== -->
+	<!-- [REQ] support languages. sperated by ';'. supports:[default(alphabet&korean)|korean|english|japanese|chineses|chineset|russian|french|german] -->
+	<option name='support-languages' value='chineses;english'/>
+	<!-- [REQ] log file codepage, write numeric value only. etc) CP_ACP(0, default), CP_949(949), CP_UTF8(65001) -->
+	<option name='log-codepage' value='0'/>
+
+	<!-- ==== publisher configuration ==== -->
+	<!-- [REQ] publisher, supports:[default|tencent|innova|ncjapan|sea|nctaiwan|ncwest] -->
+	<option name='publisher' value='garena'/>
+
+	<!-- ==== system configuration ==== -->
+	<!-- [OPT] 0 is system recommend -->
+	<option name='worker-thread' value='0'/>
+	<!-- [OPT] 0 is default = 5000 -->
+	<option name='max-client' value='50000'/>
+	<!-- [OPT] 0: no dump, 1: minimal dump(default), 2: full dump -->
+	<option name='dump-type' value='2'/>
+	<!-- [OPT] y로 설정하면, cooldown후, stop을 눌렀을 때 full dump를 생성합니다. (기본값 n) -->
+	<option name='create-dump-before-stop' value='no'/>
+	<!-- [OPT] 0: PER_QUATER, 1:PER_HALF(default), 2: PER_HOUR -->
+	<option name='create-logfile-time-type' value='1'/>
+	<!-- [OPT] word filter enable / disable -->
+	<option name='word-filter-enable' value='yes'/>
+	<!-- [OPT] PerfProvider를 사용할 것인지 여부 설정, no이면 사용안함, yes이면 사용 -->
+	<option name='use-perf-provider' value='yes'/>
+	<!-- [OPT] PerfProvider에서 노출할 GeoZone Id. ;를 사용해서 계속 붙인다. ex) 2000;2001;2002; -->
+	<option name='use-perf-geozone' value=''/>
+	<!-- [OPT] cooldown시, 유저 접속을 끊을 때 까지의 대기 시간(초) -->
+	<option name='cooldown-disconnect-delay' value='60'/>
+	<!-- [OPT] cooldown시, 유저 접속이 전부 털릴 때 까지의 대기 시간(초) -->
+	<option name='cooldown-complete-delay' value='180'/>
+    <!-- [OPT] y로 설정하면, serializer의 execQueue 리스트 얻는 방식이 Clear(false)에서 DetachList()로 바뀝니다. (기본값 n) -->
+	<option name='use-serializer-bug-fix-enable' value='no'/>
+	<!-- ==== charge configuration ==== -->
+	<!-- [OPT] 체험판 제한 레벨(기본값은 15레벨) -->
+	<option name='trial-play-limit-level' value='15'/>
+	<!-- [OPT] 체험판 플레이 종료 알림 후 클라이언트가 접속을 끊을 때까지 기다리는 시간(초). 해당 시간이 지나가면 접속을 강제 종료(기본값은 30초). 0이면 동작안함. -->
+	<option name='trial-play-expired-close-wait-duration' value='30'/>
+
+	<!-- ==== network configuration ==== -->
+	<!-- [OPT] public address range (CIDR format 0.0.0.0/0) (default:empty string; use old rule) -->
+	<option name='public-addr-range' value='0.0.0.0/0'/>
+	<!-- [OPT] internal address range (CIDR format 0.0.0.0/0) (default:empty string; use old rule) -->
+	<option name='internal-addr-range' value='0.0.0.0/0'/>
+	<!-- [OPT] client access addr -->
+	<option name='service-addr' value='127.0.0.1'/>
+	<!-- [REQ] client access port -->
+	<option name='public-port' value='10100'/>
+	<!-- [REQ] daemon access port -->
+	<option name='internal-port' value='20100'/>
+	<!-- [REQ] debug / log port -->
+	<option name='manage-port' value='30100'/>
+	<!-- [REQ] builder port -->
+	<option name='builder-port' value='40100'/>
+	<!-- [OPT] alert log send address (ip:port) -->
+	<option name='alert-send-address' value='127.0.0.1:21102'/>
+	<!-- [REQ] max idle time enable / disable -->
+	<option name='max-idle-time-enable' value='yes'/>
+	<!-- [OPT] disconnect after idle time -->
+	<option name='disconnect-after-idle-time' value='yes'/>
+	<!-- [OPT] max idle time -->
+	<option name='max-idle-time' value='70'/>
+	<!-- [OPT] 트랜잭션 요청 타임아웃 기능 사용 여부(기본값은 false) -->
+	<option name='transaction-expired-check-enable' value='yes'/>
+	<!-- [OPT] msec. 채널 트랜잭션 요청 유효 시간. 0보다 작거나 같을 경우, 5000 msec으로 적용. (기본값은 0) -->
+	<option name='transaction-expired-duartion' value='30000'/>
+	<!-- [REQ] debug / log port enable / disable -->
+	<option name='manage-port-enable' value='no'/>
+	<!-- [REQ] use nalge client port enable / disable, Default는 disable -->
+	<option name='use-nagle-client-port' value='no'/>
+
+	<!-- ==== management daemon configuration ==== -->
+	<!-- [OPT] accept management daemon enable / disable -->
+	<option name='managementd-enable' value='no'/>
+	<!-- [OPT] management daemon port -->
+	<option name='managementd-port' value='20102'/>
+
+	<!-- ==== petition daemon configuration ==== -->
+	<!-- [OPT] connect to petition daemon enable / disable -->
+	<option name='petitiond-enable' value='no'/>
+	<!-- [OPT] petition daemon ip address -->
+	<option name='petitiond-address' value='127.0.0.1'/>
+	<!-- [OPT] petition daemon port -->
+	<option name='petitiond-port' value='5107'/>
+
+	<!-- ==== lobby configuration ==== -->
+	<!-- [OPT] GameDaemon이 접속할 Lobby Port -->
+	<option name='lobby-port' value='21800'/>
+	<!-- [OPT] GameDaemon이 접속할 Lobby address -->
+	<option name='lobby-address' value='127.0.0.1'/>
+
+	<!-- ==== cache daemon configuration ==== -->
+	<!-- [OPT] cache daemon port -->
+	<option name='cached-port' value='20201'/>
+	<!-- [OPT] cache daemon address -->
+	<option name='cached-address' value='127.0.0.1'/>
+
+	<!-- ==== arena configuration (each side) ==== -->
+	<!-- [REQ] use arena or not -->
+	<option name='arena-enabled' value='yes'/>
+	<!-- [OPT] max arena id -->
+	<option name='max-arena-id' value='9999'/>
+	<!-- [OPT] max world id -->
+	<option name='max-world-id' value='9999'/>
+	<!-- [OPT] arena lobby port -->
+	<option name='arena-lobby-port' value='21500'/>
+	<!-- [OPT] arena lobby address -->
+	<option name='arena-lobby-adress' value='172.17.86.194'/>
+
+	<!-- ==== arena configuration (arena side) ==== -->
+	<!-- [OPT] arena id [1, maxArenaId] 범위 안이면 ArenaDaemon이 됨, 0이면 GameDaemon이 됨 -->
+	<option name='arena-id' value='0'/>
+	<!-- [OPT] arena 진입시 user가 설정된 이후 제거하기까지의 대기시간(해당 시간 내에 EnterArena를 수행해야 함) -->
+	<option name='max-arena-reserve-user-sec' value='60'/>
+	<!-- [OPT] arena 진입시 party가 설정된 이후 제거하기까지의 대기시간(해당 시간 내에 EnterZone이 수행되어야 함) -->
+	<option name='max-arena-reserve-party-sec' value='600'/>
+
+	<!-- ==== arena configuration (game side) ==== -->
+	<!-- [OPT] arena access port (game open this port) -->
+	<option name='arena-listen-port' value='20101'/>
+
+	<!-- ==== chatting server configuration ==== -->
+	<!-- [OPT] ChattingServer가 GameDaemon의 접속을 받는 Port -->
+	<option name='chatting-server-port' value='10254'/>
+	<!-- [OPT] ChattingServer가 Client의 접속을 받는 Port -->
+	<option name='chatting-server-client-port' value='10241'/>
+	<!-- [OPT] GameDaemon이 접속할 chatting server address(10lan address) -->
+	<option name='chatting-server-address' value='127.0.0.1'/>
+	<!-- [OPT] Client가 접속할 Chatting Server의 address(public address) -->
+	<option name='chatting-server-client-address' value='172.17.86.194'/>
+	<!-- [REQ] connect to chatting server or not -->
+	<option name='chatting-server-enable' value='yes'/>
+	<!-- [OPT] 인증 시 Client로 전송할 GameID -->
+	<option name='chatting-server-bns-game-id' value='54'/>
+	<!-- [OPT] Blowfish 암호화 Signature -->
+	<option name='chatting-server-signature' value='BNS-CHATTING-START'/>
+	<!-- [OPT] Blowfish 암호화 Key -->
+	<option name='chatting-server-keymaterial' value='0A1B2C3D4E5F6A7B8C9D0E1F3372011F'/>
+
+	<!-- ==== craft agent configuration ==== -->
+	<!-- [OPT] CraftAgent가 GameDaemon의 접속을 받는 Port -->
+	<option name='craft-agent-port' value='21000'/>
+	<!-- [OPT] GameDaemon이 접속할 CraftAgent address(10lan address) -->
+	<option name='craft-agent-address' value='127.0.0.1'/>
+	<!-- [REQ] connect to craftAgent or not -->
+	<option name='craft-agent-enable' value='yes'/>
+
+	<!-- ==== craft debug configuration ==== -->
+	<!-- [REQ] QA 및 테스트 지원을 위해 고정된 시간으로 제작을 수행 여부 -->
+	<option name='fixed-craft-time-enable' value='no'/>
+	<!-- [OPT] 고정된 시간으로 제작하는 경우 고정된 제작 시간(sec) -->
+	<option name='fixed-craft-time' value='30'/>
+
+	<!-- ==== postoffice agent configuration ==== -->
+	<!-- [OPT] PostOfficeAgent가 GameDaemon의 접속을 받는 Port -->
+	<option name='postoffice-agent-port' value='20501'/>
+	<!-- [OPT] GameDaemon이 접속할 PostOfficeAgent address(10lan address) -->
+	<option name='postoffice-agent-address' value='127.0.0.1'/>
+	<!-- [REQ] connect to postOfficeAgent or not -->
+	<option name='postoffice-agent-enable' value='yes'/>
+
+	<!-- ==== market agent configuration ==== -->
+	<!-- [OPT] MarketDealerAgent가 GameDaemon의 접속을 받는 Port -->
+	<option name='market-dealer-agent-port' value='20600'/>
+	<!-- [OPT] GameDaemon이 접속할 MarketDealerAgent address(10lan address) -->
+	<option name='market-dealer-agent-address' value='127.0.0.1'/>
+	<!-- [REQ] connect to MarketDealerAgent or not -->
+	<option name='market-dealer-agent-enable' value='yes'/>
+	<!-- [OPT] MarketReaderAgent가 GameDaemon의 접속을 받는 Port -->
+	<option name='market-reader-agent-port' value='20700'/>
+	<!-- [OPT] GameDaemon이 접속할 MarketReaderAgent address(10lan address) -->
+	<option name='market-reader-agent-address' value='127.0.0.1'/>
+	<!-- [REQ] connect to MarketReaderAgent or not -->
+	<option name='market-reader-enable' value='yes'/>
+
+	<!-- ==== proxy daemon configuration (for auth) ==== -->
+	<!-- [OPT] connect to proxy daemon(for proxy auth) enable / disable -->
+	<option name='proxyd-auth-enable' value='no'/>
+	<!-- [OPT] proxy daemon(for proxy auth) ip address -->
+	<option name='proxyd-auth-address' value='127.0.0.1'/>
+	<!-- [OPT] proxy daemon(for proxy auth) port -->
+	<option name='proxyd-auth-port' value='21600'/>
+
+	<!-- ==== sns writer daemon daemon configuration (for add/remove friend in game) ==== -->
+	<!-- [OPT] connect to sns writer daemon (for add/remove friend) enable / disable -->
+	<option name='sns-writerd-game-enable' value='no'/>
+	<!-- [OPT] sns writer daemon (for add/remove friend) daemon ip address -->
+	<option name='sns-writerd-game-address' value='127.0.0.1'/>
+	<!-- [OPT] sns writer daemon (for add/remove friend) daemon port -->
+	<option name='sns-writerd-game-port' value='9003'/>
+
+	<!-- ==== account inventory configuration ==== -->
+	<!-- [OPT] GameDaemon이 접속할 AccountInventory Port -->
+	<option name='account-inventory-port' value='21701'/>
+	<!-- [OPT] GameDaemon이 접속할 AccountInventory address -->
+	<option name='account-inventory-address' value='127.0.0.1'/>
+	<!-- [REQ] connect to AccountInventoryDaemon or not -->
+	<option name='account-inventory-enable' value='yes'/>
+
+	<!-- ==== smart coupon daemon configuration ==== -->
+	<!-- [OPT] GameDaemon이 접속할 SmartCouponDaemon Port -->
+	<option name='smartcoupond-port' value='22000'/>
+	<!-- [OPT] GameDaemon이 접속할 SmartCouponDaemon address -->
+	<option name='smartcoupond-address' value='127.0.0.1'/>
+	<!-- [REQ] connect to SmartCouponDaemon or not -->
+	<option name='smartcoupond-enable' value='no'/>
+
+	<!-- ==== achievement daemon configuration ==== -->
+	<!-- [OPT] GameDaemon이 접속할 AchievementDaemon Port -->
+	<option name='achievementd-port' value='22200'/>
+	<!-- [OPT] GameDaemon이 접속할 AchievementDaemon address -->
+	<option name='achievementd-address' value='127.0.0.1'/>
+	<!-- [OPT] connect to AchievementDaemon or not -->
+	<option name='achievementd-enable' value='yes'/>
+
+	<!-- ==== duelbot daemon configuration ==== -->
+	<!-- [OPT] GameDaemon이 접속할 DuelBotDaemon Port -->
+	<option name='duelbotd-port' value='22400'/>
+	<!-- [OPT] GameDaemon이 접속할 DuelBotDaemon address -->
+	<option name='duelbotd-address' value='127.0.0.1'/>
+	<!-- [OPT] DuelbotDaemon use nagle or not -->
+	<option name='duelbotd-use-nagle' value='no'/>
+	<!-- [OPT] DuelBot attraction으로 생성할 zone의 최대 개수 -->
+	<option name='duelbotd-max-brain-count' value='1000'/>
+	<!-- [OPT] connect to DuelbotDaemon or not -->
+	<option name='duelbotd-enable' value='yes'/>
+	<!-- [OPT] duelbot 학습가능 Mode인가. 학습가능 Mode라면 해당 Attraction을 생성할 때, DuelBot을 2개 강제리젠하고 CombatMode로 지정. -->
+	<option name='duelbot-learning' value='no'/>
+
+	<!-- ==== ranking daemon configuration ==== -->
+	<!-- [OPT] GameDaemon이 접속할 RankingDaemon Port -->
+	<option name='ranking-port' value='22501'/>
+	<!-- [OPT] GameDaemon이 접속할 RankingDaemon address -->
+	<option name='ranking-address' value='127.0.0.1'/>
+	<!-- [OPT] connect to RankingDaemon or not -->
+	<option name='ranking-enable' value='yes'/>
+	<!-- [OPT] season contents type for not check to play in week(default : 6(infinite tower)) -->
+	<option name='season-contents-type-for-not-check-to-play-in-week' value='6'/>
+	<!-- [OPT] 문파 랭킹 미처리 스코어 일회 처리 최대 개수 -->
+	<option name='ranking-log-search-max-count' value='1000'/>
+
+	<!-- ==== log daemon configuration ==== -->
+	<!-- [OPT] LogArchive를 이용해 로그를 남길지 여부 -->
+	<option name='logd-enable' value='no'/>
+	<!-- [OPT] log daemon unsent path -->
+	<option name='logd-unsent-path' value='D:\log\LogAgent\unsent\'/>
+	<!-- [OPT] log daemon과의 ping 주기. 단위 msec. default=30000 -->
+	<option name='logd-ping-interval' value='1000'/>
+	<!-- [OPT] log daemon과 연결 시 timeout. 단위 sec. default=5 -->
+	<option name='logd-timeout' value='5'/>
+	<!-- [OPT] log daemon에 접속하지 않고 unsent file만 기록할지 여부 -->
+	<option name='logd-unsent-only' value='no'/>
+	<!-- [OPT] GameLog를 남길지 여부 -->
+	<option name='gamelog-enable' value='no'/>
+	<!-- [OPT] GameLog중, SkillLog를 남길지 여부 (기본값 y) -->
+	<option name='skill-log-enable' value='no'/>
+	<!-- [OPT] GameLog중, 비무 분석에 사용하는 별도 Skill Hit Log를 남길지 여부 (기본값 n) -->
+	<option name='skill-hit-log-enable' value='no'/>
+	<!-- [OPT] 빌더커맨드 사용 로그를 남길지 여부 -->
+	<option name='builder-log-enable' value='yes'/>
+	<!-- [OPT] move speed에서 최대로 허용할 오차. 단위는 su(1su=8cm). default=100su -->
+	<option name='max-move-speed-error-range' value='50'/>
+	<!-- [OPT] walk 및 run 이동시 최대로 허용할 속도 오차. default=100 -->
+	<option name='max-run-speed-error-range' value='30'/>
+	<!-- [OPT] client, server의 move 시간은 누적 오차를 허용하는 범위. 단위 msec. default=1000 -->
+	<option name='max-move-hacking-duration' value='1000'/>
+	<!-- [OPT] move hacking시 move fail 발생 여부 -->
+	<option name='move-hacking-fail-enable' value='no'/>
+	<!-- [OPT] move hacking시 kick여부 -->
+	<option name='kick-move-hacking' value='no'/>
+	<!-- [OPT] logd sequence id 관련 로그 남길지 여부 -->
+	<option name='logd-seq-id-log-enable' value='no'/>
+	<!-- [OPT] move hacking을 GameLog로 남길지 여부 셋팅 -->
+	<option name='move-hacking-log-enable' value='yes'/>
+	<!-- [OPT] logd sequence id 몇 번까지를 로그로 남길지 여부. 0이면 전부 남긴다. -->
+	<option name='logd-seq-id-max-count' value='0'/>
+
+	<!-- ==== mobile gate configuration ==== -->
+	<!-- [OPT] 모바일 게이트로부터의 연결을 사용할 지 여부 -->
+	<option name='mobile-gate-enable' value='no'/>
+	<!-- [OPT] 모바일 게이트가 접속할 Port -->
+	<option name='mobile-gate-port' value='20103'/>
+
+	<!-- ==== game guard ==== -->
+	<!-- [OPT] GameGuard 사용 여부 설정, no이면 사용안함, yes이면 사용 -->
+	<option name='game-guard-enable' value='no'/>
+	<!-- [OPT] GameGuard로 주기적으로 체크하는 루틴을 실행 할 것인지 여부 설정, no이면 사용안함, yes이면 사용 -->
+	<option name='execute-game-guard' value='no'/>
+	<!-- [OPT] GameGuard로 체크할때 Invalid한 User를 Kick할 것인지 여부 설정, no이면 사용안함, yes이면 사용 -->
+	<option name='kick-user-by-game-guard' value='no'/>
+	<!-- [OPT] GameGuard Check Interval, 단위(sec) -->
+	<option name='game-guard-check-interval' value='300'/>
+	<!-- [OPT] GameGuard Check를 몇번 실패했을때 Kick할 것인지. -->
+	<option name='game-guard-fail-count' value='2'/>
+	<!-- [OPT] GameGuard에서 클라이언트로 받은 인증값을 체크하는 부분을 Task로 돌려서 Race Condition 제거, no이면 사용안함, yes이면 사용 -->
+	<option name='game-guard-recv-check-auth-data-bug-fix' value='yes'/>
+
+	<!-- ==== nc guard ==== -->
+	<!-- [OPT] NCGuard 사용 여부 설정, no이면 사용안함, yes이면 사용 -->
+	<option name='nc-guard-enable' value='no'/>
+
+	<!-- ==== zone ==== -->
+	<!-- [OPT] PersistentZone의 pc-max를 계산하기 위한 값, zone의 recommend-pc-count * 해당값 / 10으로 pc-max를 계산한다. -->
+	<option name='zone-pc-max-value' value='15'/>
+	<!-- [OPT] 매 초당 release할 존의 개수. 기본값 1000개 -->
+	<option name='zone-release-count-per-sec' value='1000'/>
+	<!-- [OPT] 매 초당 제거할 zone serializer의 개수. 기본값 1000개 -->
+	<option name='zone-serializer-delete-count-per-sec' value='1000'/>
+	<!-- [OPT] zone을 close상태로 만드는데 기다리는 시간. default는 20초이며 초단위. 최대 20초까지 설정 -->
+	<option name='zone-close-time' value='20'/>
+	<!-- [OPT] zone을 close상태로 만드는데 기다리는 시간을 몇번 할 것인지. default 6 -->
+	<option name='zone-close-time-count' value='6'/>
+	<!-- [OPT] Zone을 destroy상태로 만드는 기다리는 시간. default는 20초이며 초단위, 최대 20초까지 설정  -->
+	<option name='zone-destroy-time' value='10'/>
+	<!-- [OPT] Zone을 destroy상태로 만드는 기다리는 시간을 몇번 할 것인지. default 6 -->
+	<option name='zone-destroy-time-count' value='6'/>
+	<!-- [OPT] Zone을 destroy상태에 gabage list로 들어가고 gabage list에서 해당 시간이 지나면(초단위) 삭제한다. default 5분(300) -->
+	<option name='zone-garbage-time' value='60'/>
+	<!-- [OPT] zone destory후에 serializer garbage time. default는 10분이며 초단위이다. -->
+	<option name='serialize-garbage-time' value='300'/>
+	<!-- [OPT] 파티 Rejoin시에 Zone에 들어가지 않은 멤버의 디폴트 채널값(기본값 -1) -->
+	<option name='party-rejoin-member-not-entered-zone-default-channel' value='-1'/>
+
+	<!-- ==== client option ==== -->
+	<!-- [OPT] GamedConfig에서 설정할 ClientOption1, CBT2에서는 파티매칭 여부를 설정한다, 0은 사용안함, 1은 사용(Default는 1) -->
+	<option name='client-option-1' value='1'/>
+	<!-- [OPT] GamedConfig에서 설정할 ClientOption2 -->
+	<option name='client-option-2' value='0'/>
+	<!-- [OPT] GamedConfig에서 설정할 ClientOption3 -->
+	<option name='client-option-3' value='0'/>
+	<!-- [OPT] GamedConfig에서 설정할 ClientOption4 -->
+	<option name='client-option-4' value='0'/>
+
+	<!-- ==== item 2.0 option ==== -->
+	<!-- [OPT] 아이템 성장 적용. -->
+	<option name='item-growth-enable' value='yes'/>
+
+	<!-- ==== game option ==== -->
+	<!-- [OPT] 컨텐츠 제약 기능 사용 여부. default는 yes -->
+	<option name='use-contents-ban' value='no'/>
+	<!-- [OPT] GuildBattleField 입장 존의 포탈, 존모드 변경 기능 동작 여부. default는 yes -->
+	<option name='guild-battle-field-entrance-enable' value='yes'/>
+	<!-- [OPT] geo data를 검증 할지 여부. 실패 하면 서버 실행되지 않는다. default는 yes -->
+	<option name='validate-geo-world' value='no'/>
+	<!-- [OPT] 팀파티 시스템에서 dungeon, cave에 혼자남으면 팀파티 해제할지 여부. default는 no -->
+	<option name='dismiss-teamparty-if-solo-in-partyzone' value='no'/>
+	<!-- [OPT] 팀 시스템 사용 여부. default는 yes -->
+	<option name='team-system-enable' value='yes'/>
+	<!-- [OPT] 팀파티 시스템에서 브로드캐스트 주기. default는 10 -->
+	<option name='teamparty-broadcast-period' value='10'/>
+	<!-- [OPT] 팀 지원을 팀장에게 전달 여부. default yes -->
+	<option name='team-suggest-enable' value='yes'/>
+	<!-- [OPT] 파티 가입시 Reserve 상태 유지 시간. default 30초 -->
+	<option name='party-reserve-sec' value='30'/>
+	<!-- [OPT] 월드용. 파티에 로그아웃 상태 유지 시간. default 6 * 60초(6분) -->
+	<option name='party-disconnect-sec' value='360'/>
+	<!-- [OPT] 팀일 때만 담당자 분배 파우치를 드롭. default yes. no이면 pc or party or team 상태에서 모두 drop -->
+	<option name='distribution-pouch-drop-when-team' value='yes'/>
+	<!-- [OPT] 레이드 스텝 진행 보스일 때, DBID가 Confirm되기 전까지 죽지 않음. -->
+	<option name='pending-raid-boss-dead-until-confirm' value='yes'/>
+	<!-- [OPT] 부가서비스 점핑 캐릭터 사용 여부, 부가서비스로 연결 시 yes 아닐 시 no. (default는 no) -->
+	<option name='lobby-service-jumping-character' value='yes'/>
+	<!-- [OPT] effect duration 절삭으로 인해 실제 duration이 짧아지는 문제 수정(yes), no는 기존 코드. (default는 no) -->
+	<option name='use-effect-duration-renewal' value='no'/>
+	<!-- [OPT] 오픈 문파 수 제한 기능 사용 여부 설정. (default는 no) -->
+	<option name='open-guild-limit-count-enable' value='no'/>
+	<!-- [OPT] 오픈 문파 수 제한. (default는 10000) -->
+	<option name='open-guild-limit-count' value='10000'/>
+
+	<!-- ==== test server ==== -->
+	<!-- [OPT] 테스트 서버 여부. default no -->
+	<option name='test-server-enable' value='no'/>
+
+	<!-- ==== network : disconnect if overflow max send packet ==== -->
+	<!-- [OPT] 패킷 전송 버퍼의 최대값을, 일정 시간(1분)마다 추적한다 -->
+	<option name='enable-max-send-packet-check' value='yes'/>
+	<!-- [OPT] 패킷 전송 버퍼의 최대값이, 설정된 값 이상일 경우 접속을 해제한다. -->
+	<option name='max-send-packet-disconnect-limit' value='2000'/>
+	<!-- [OPT] disconnect-limit를 넘었을 때 실제로 접속을 해제할 지 여부를 설정한다. -->
+	<option name='max-send-packet-disconnect-enabled' value='yes'/>
+	<!-- [OPT] 패킷 전송 버퍼의 최대값에 대한 로그를 남긴다. -->
+	<option name='max-send-packet-log-histogram' value='yes'/>
+
+	<!-- ==== network : disconnect if overflow max recv count ==== -->
+	<!-- [OPT] 패킷 수신 개수를, 일정 시간(1분)마다 추적한다 -->
+	<option name='enable-max-recv-packet-check' value='yes'/>
+	<!-- [OPT] 단위시간(1분)당 패킷 수신 개수가, 설정된 값 이상일 경우 접속을 해제한다. 소환사 이외의 직업에 적용된다. 기본값:분당 6000개 -->
+	<option name='max-recv-packet-disconnect-limit' value='1000'/>
+	<!-- [OPT] 단위시간(1분)당 패킷 수신 개수가, 설정된 값 이상일 경우 접속을 해제한다. 소환사에만 적용된다. 기본값:분당 6000개 -->
+	<option name='max-recv-packet-disconnect-limit-for-summoner' value='1200'/>
+	<!-- [OPT] disconnect-limit를 넘었을 때 실제로 접속을 해제할 지 여부를 설정한다. -->
+	<option name='max-recv-packet-disconnect-enabled' value='yes'/>
+	<!-- [OPT] 패킷 수신 개수의 최대값에 대한 로그를 남긴다. -->
+	<option name='max-recv-packet-log-histogram' value='yes'/>
+	<!-- [OPT] 잘못된 파티 초대 패킷 수신 개수를, 일정 시간(1분)마다 추적한다 -->
+	<option name='enable-max-recv-party-packet-check' value='yes'/>
+	<!-- [OPT] 단위시간(1분)당 잘못된 파티 초대 패킷 수신 개수가, 설정된 값 이상일 경우 접속을 해제한다. 기본값:분당 30개 -->
+	<option name='max-recv-party-packet-disconnect-limit' value='20'/>
+	<!-- [OPT] disconnect-limit를 넘었을 때 실제로 접속을 해제할 지 여부를 설정한다. -->
+	<option name='max-recv-party-packet-disconnect-enabled' value='yes'/>
+
+	<!-- ==== network : send ping from server to client, disconnect if no response ==== -->
+	<!-- [OPT] 서버에서 ping을 일정 시간이 지날 때 마다 보낸다. -->
+	<option name='enable-server-ping' value='yes'/>
+	<!-- [OPT] 서버에서 ping을 보낼 주기이다. 단위는 초(sec)이다. -->
+	<option name='server-ping-send-sec' value='60'/>
+	<!-- [OPT] 설정한 값 만큼 ping을 보냈는데, n회 무응답이면 접속을 해제한다. -->
+	<option name='server-ping-disconnect-count' value='3'/>
+	<!-- [OPT] disconnet-count를 넘었을 때, 실제로 접속을 해제할 지 여부를 설정한다 -->
+	<option name='server-ping-disconnect-no-packet-enabled' value='no'/>
+	<!-- [OPT] 클라이언트가 잘못된 ping패킷을 보냈을 때, 접속을 해제할 지 여부를 설정한다 -->
+	<option name='server-ping-disconnect-invalid-packet-enabled' value='no'/>
+
+	<!-- ==== bot detect ==== -->
+	<!-- [OPT] 1분 동안의 수신 패킷 개수가 이 값을 넘으면, bot으로 간주한다. 소환사 이외의 직업에 적용된다. 'enable-max-recv-packet-check' 가 y여야 동작한다. -->
+	<option name='detect-bot-max-recv-packet-per-min' value='600'/>
+	<!-- [OPT] 1분 동안의 수신 패킷 개수가 이 값을 넘으면, bot으로 간주한다. 소환사에 적용된다. 'enable-max-recv-packet-check' 가 y여야 동작한다. -->
+	<option name='detect-bot-max-recv-packet-per-min-for-summoner' value='1000'/>
+	<!-- [OPT] 단위시간(detect-bot-max-move-packet-duration) 동안의 이동 패킷 개수가 이 값을 넘으면, bot으로 간주한다. Pc에 적용된다. 'enable-max-recv-packet-check' 가 y여야 동작한다. -->
+	<option name='detect-bot-max-move-packet-count' value='20'/>
+	<!-- [OPT] 이동 패킷 체크 단위시간(millisecond) 'enable-max-recv-packet-check' 가 y여야 동작한다. 기본값 및 최소값 : 1000ms (1초) -->
+	<option name='detect-bot-max-move-packet-duration' value='1000'/>
+	<!-- [OPT] 1분 동안의 수신된 잘못된 파티 패킷 개수가 이 값을 넘으면, bot으로 간주한다. 'enable-max-recv-party-packet-check' 가 y여야 동작한다. -->
+	<option name='detect-bot-max-party-packet-per-min' value='20'/>
+	<!-- [OPT] [BotScoringSystem] 갱신된 점수를 LobbyDaemon으로 전송하는 event 중 bot level이 변경될 경우. default: no -->
+	<option name='bot-scoring-system-update-score-event-level-changed' value='no'/>
+	<!-- [OPT] [BotScoringSystem] 갱신된 점수를 LobbyDaemon으로 전송하는 시간 간격. 단위 초. 0이면 사용 안됨. default = 0 -->
+	<option name='bot-scoring-system-update-score-internal-sec' value='0'/>
+
+	<!-- ==== check to enter zone count ==== -->
+	<!-- [OPT] 특정 존에 일정시간동안 얼마나 입장하는지를 체크하여 봇여부 판별하는 루틴 작동 여부 체크 -->
+	<option name='enable-check-to-enter-zone-count' value='yes'/>
+	<!-- [OPT] 특정 존에 일정시간동안 얼마나 입장하는지를 체크하여 봇여부 판별할때 사용하는 시간, 단위 분 -->
+	<option name='check-to-enter-zone-duration' value='3'/>
+	<!-- [OPT] 특정 존에 일정시간동안 얼마나 입장하는지를 체크하여 봇여부 판별할때 사용하는 제한 횟수 -->
+	<option name='check-to-enter-zone-limit-count' value='7'/>
+	<!-- [OPT] 존 입장 회수 체크 시 예외 처리할 존 번호 -->
+	<option name='check-to-enter-zone-exception-1' value='7102'/>
+	<!-- [OPT] 존 입장 회수 체크 시 예외 처리할 존 번호 -->
+	<option name='check-to-enter-zone-exception-2' value='0'/>
+	<!-- [OPT] 존 입장 회수 체크 시 예외 처리할 존 번호 -->
+	<option name='check-to-enter-zone-exception-3' value='0'/>
+
+	<!-- ==== bot enter zone delay ==== -->
+	<!-- [OPT] 봇일 경우 EnterZone을 지연 시키는 기능 작동 여부 체크 -->
+	<option name='enable-bot-enter-zone-delay' value='no'/>
+	<!-- [OPT] 봇일 경우 EnterZone을 지연 시킬 시간 설정, 단위는 초 -->
+	<option name='bot-enter-zone-delay-time' value='30'/>
+
+	<!-- ==== daemon ping ==== -->
+	<!-- [OPT] daemon간 ping 검사를 수행할 것인지 여부. default:yes -->
+	<option name='enable-daemon-ping' value='yes'/>
+	<!-- [OPT] daemon간에 해당 시간 동안 ping패킷이 오지 않으면 로그를 남기고 옵션에 따라 접속 해제. default:30000(30sec) -->
+	<option name='max-daemon-ping-interval' value='30000'/>
+	<!-- [OPT] daemon간에 옵션에 설정된 시간동안 ping패킷이 오지 않았을 때 접속 해제 유무. default:yes -->
+	<option name='disconnect-when-daemon-ping-timeout' value='yes'/>
+
+	<!-- ==== move check ==== -->
+	<!-- [OPT] 이동시 z축의 speed검사를 할 지 여부. 너무 빠르게 움직이면 walk fail이 발생한다. 중국에서 발생한 비천 핵을 막기 위해서 넣은 코드이다. default:no -->
+	<option name='move-check-z-speed' value='yes'/>
+	<!-- [OPT] 점프 시 최대 높이를 100su에서, 일반 점프는 25su, 질주 점프는 100su로 설정한다. 중국에서 발생한 비천 핵을 막기 위해서 넣은 코드이다. default:no -->
+	<option name='move-check-jump-max' value='yes'/>
+	<!-- [OPT] 점프 시 상태를 확인해서, 공중에서 계속 점프하는 것을 막는다. 중국에서 발생한 비천 핵을 막기 위해서 넣은 코드이다. default:no -->
+	<option name='move-check-jump-state' value='yes'/>
+	<!-- [OPT] 이동시 z축의 최대 speed 단위는 su/s, 1su = 8cm. default:210  = 210su/s = 16.8m/s -->
+	<option name='move-max-z-speed' value='210'/>
+
+	<!-- ==== debug option ==== -->
+	<!-- [OPT] Effect release를 하는 방식 설정(0 : 기존과 동일, 1 : PassiveEffect Invoke시 addref, delref, 2 : EffectContainer가 detach된 Effect를 모아서 한번에 delref) -->
+	<option name='effect-release-type' value='2'/>
+	<!-- [OPT] pc가 문파관리 NPC 근처에 있는지 체크할지 여부. monkey tester에서 test할 때 n으로 설정하고 테스트할 것. -->
+	<option name='guild-npc-check-enable' value='yes'/>
+	<!-- [OPT] 모든 문파 공방 제작 시간을 설정된 값으로 고정시킨다. 기본값은 n, y인 경우 아래 fixed-make-time 값이 설정되어 있어야 한다. -->
+	<option name='guild-craft-fixed-make-time-enable' value='no'/>
+	<!-- [OPT] 모든 문파 공방 제작 시간을 현재의 값으로 설정한다. 단위는 sec이며 30초 이상이어야 한다. -->
+	<option name='guild-craft-fixed-make-time' value='30'/>
+	<!-- [OPT] 모든 문파복 커스터마이즈 제작 시간을 설정된 값으로 고정시킨다. 기본값은 n, y인 경우 아래 fixed-make-time 값이 설정되어 있어야 한다. -->
+	<option name='guild-uniform-fixed-make-time-enable' value='no'/>
+	<!-- [OPT] 모든 문파복 커스터마이즈 제작 시간을 현재의 값으로 설정한다. 단위는 sec이며 30초 이상이어야 한다. -->
+	<option name='guild-uniform-fixed-make-time' value='30'/>
+	<!-- [OPT] 길드원 간 우편 수수료 할인 기능 사용할지 여부. default no -->
+	<option name='guild-post-charge-discount-enable' value='yes'/>
+	<!-- [OPT] 문파원 존 이동시 존 정보 실시가 broadcast 여부. default no -->
+	<option name='guildmember-transit-zone-noti-enable' value='no'/>
+	<!-- [OPT] 게임머니 증감 로그 -->
+	<option name='money-log-enable' value='no'/>
+	<!-- [OPT] 귀검사(린검사) 사용하게 할 것인지 여부 설정, default는 no. -->
+	<option name='sword-master-enable' value='yes'/>
+	<!-- [OPT] 주술사 사용하게 할 것인지 여부 설정, default는 no. -->
+	<option name='warlock-enable' value='yes'/>
+	<!-- [OPT] 기권사 사용하게 할 것인지 여부 설정, default는 no. -->
+	<option name='soul-fighter-enable' value='yes'/>
+	<!-- [OPT] 격사 사용하게 할 것인지 여부 설정, default는 no. -->
+	<option name='shooter-enable' value='yes'/>
+	<!-- [OPT] 2번째 Soul 사용하게 할 것인지 여부 설정, default는 no. -->
+	<option name='soul-2-enable' value='yes'/>
+	<!-- [OPT] Effect Attribute 중첩가능하게 구현된 내용 적용할 것인지 여부 설정, default는 no. -->
+	<option name='enable-effect-attribute-renewal' value='yes'/>
+	<!-- [OPT] pc와 timer/effects/regen/exhaustion등의 so객체와 연결 관계를 명시적으로 맺고 끊도록 처리 -->
+	<option name='check-so-lifecycle-with-pc' value='yes'/>
+	<!-- [OPT] zso post 실패 시에 메모리 누수 버그 수정. !!주의!! CBT3에서는 기본값인 no로만 설정합니다. -->
+	<option name='zso-post-fail-refobj-bug-fix' value='no'/>
+	<!-- [OPT] Cache에 Insert, Delete packet 보내는 부분에 Debug Log 남도록 변경, default는 yes -->
+	<option name='insert-delete-cache-log-enable' value='yes'/>
+	<!-- [OPT] pc spawn과 leave world의 priority를 다른 system action 보다 높게 만든다, default는 yes -->
+	<option name='pcspawn-and-leaveworld-priority-high-enable' value='yes'/>
+	<!-- [OPT] RecycleGroup 1을 체크할 때 여유를 둘 Margin Time. msec 단위 -->
+	<option name='recycle-group-1-margin-time' value='100'/>
+	<!-- [OPT] Script에 의해서 발동된 Warp는 무조건 Warp되는 기능, default는 yes -->
+	<option name='warp-force-by-warp-reaction-enable' value='yes'/>
+	<!-- [OPT] 사용자 로그인 시에 reserved된 economy건에 대해서 자동 복구 기능 사용, default는 yes -->
+	<option name='recovery-reserved-economy-data-when-login' value='yes'/>
+	<!-- [OPT] pc/zone이 생성되면 삽입하고, pc/zone이 소멸되면 제거되는 목록을 만든다. 동시접속자가 0일 때 이 목록에 남아 있는 pc/zone은 전부 leak이다. default는 no -->
+	<option name='object-leak-list-enable' value='no'/>
+	<!-- [OPT] DuelSeason이 바뀌게 되면 사용자의 duel-rating-score와 duelScore를 History Table로 옮기고 초기화 해주는 루틴을 활성화, default는 yes -->
+	<option name='change-duel-season-enable' value='yes'/>
+	<!-- [OPT] 캐릭터 생성 시 or 비무 시즌 변경 시, 로비로부터 rating score를 0으로 받는 경우에 한해 해당 값으로 default rating score를 설정, default=130000 -->
+	<option name='default-duel-rating-score' value='130000'/>
+	<!-- [OPT] PartyBattleSeason이 바뀌게 되면 사용자의 PartyBattleScore를 History Table로 옮기고 초기화 해주는 루틴을 활성화, default는 yes -->
+	<option name='change-party-battle-season-enable' value='yes'/>
+	<!-- [OPT] 전장 시즌이 변경되었고, 로비로부터 rating score를 0으로 받는 경우에 한해 캐릭터가 EnterWorld할 시점에 해당 값으로 default rating score를 설정, default=130000 -->
+	<option name='default-party-battle-rating-score' value='130000'/>
+	<!-- [OPT] 보물창고 ScheduleNumber가 바뀌게 되면 보물창고의 Slot Count를 RuleConfig에 설정된 default 값으로 초기화 해주는 루틴을 활성화, default는 no -->
+	<option name='change-random-store-schedule-enable' value='yes'/>
+	<!-- [OPT] CacheDaemon으로 item의 insert및 delete에 관한 응답 시간을 로그로 남기도록 설정, default는 no -->
+	<option name='cache-sync-delay-log-enable' value='no'/>
+	<!-- [OPT] GameDaemon에서 사용하는 채팅(귓속말, 존채팅)을 통합게임로그에 전송할 것인지 여부 설정(default는 no) -->
+	<option name='chatting-log-enable' value='no'/>
+	<!-- [OPT] cache daemon channel 선택을 IoWorker::GetId() 로 선택하는 것이 아니라, session id로 선택한다. (default는 no) -->
+	<option name='select-cache-daemon-channel-by-sessionid' value='yes'/>
+	<!-- [OPT] Npc가 추적 중에 조건 체크(Phase전환, DeadZoneSkill 사용)를 해서 추적을 종료할지 여부 설정 (기본값은 no) -->
+	<option name='check-npc-chase-stop-condition-enable' value='no'/>
+	<!-- [OPT] 스크립트로 Npc를 스폰 시킬 때, 관련 데이터 추적 기능(기본값은 no) -->
+	<option name='trace-spawn-npc-reaction-enable' value='no'/>
+	<!-- [OPT] path finder 메모리 적게 사용한 모델 -->
+	<option name='reduce-path-finder-enable' value='yes'/>
+	<!-- [OPT] yes로 설정시 존 이동시 NP의 친구 상태 정보를 업데이트 한다(기본값은 no) -->
+	<option name='friend-noti-location-enable' value='yes'/>
+	<!-- [OPT] 국내에서 yes로 설정시 존 이동시 NP의 친구 상태 정보에 캐릭터명, 월드아이디를 추가하여 업데이트 한다(기본값은 no) -->
+	<option name='friend-noti-location-only-korea-enable' value='yes'/>
+	<!-- [OPT] yes로 설정시 FriendMessage를 전송한다(기본값은 no) -->
+	<option name='friend-message-enable' value='yes'/>
+	<!-- [OPT] yes로 설정시 Npc가 존에 없어서 Action 진행이 불가능할 경우 에러로그 강화(기본값은 no) -->
+	<option name='npc-action-caster-is-not-in-zone-trace-enable' value='yes'/>
+	<!-- [OPT] 아이템 기간속성 적용여부 (기본값은 no) -->
+	<option name='time-limit-item-enable' value='yes'/>
+	<!-- [OPT] yes로 설정시 randomValue함수가 randomValue2로 대체된다 (기본값은 no) -->
+	<option name='use-randomvalue2-instead-of-randomvalue' value='yes'/>
+	<!-- [OPT] 세션 풀에 있는 사용 중이 아닌 클라이언트 세션에 PAGE_READONLY를 걸어서, 메모리 쓰기가 발생했을 경우 exception을 내도록 함(기본값은 no) -->
+	<option name='use-unused-client-session-read-only' value='yes'/>
+	<!-- [OPT] yes로 설정시 session-channel(user)-pc 바인딩 해제시 실제 해제를 약간 지연시킨다. (기본값은 no) -->
+	<option name='use-channel-delayed-release' value='yes'/>
+	<!-- [OPT] EnterList에 Pc가 없다면 InZone패킷을 만들지 않는다. (기본값은 no) -->
+	<option name='do-not-make-inzone-packet-when-no-pc-enter' value='no'/>
+	<!-- [OPT] Creature::SetZone, Creature::EnterZone에서 GameObjectCounter와 EffectContainer의 Serializer가 잘못되어 있으면 crash로그를 남긴다. (기본값은 yes) -->
+	<option name='crash-log-invalid-serializer' value='no'/>
+	<!-- [OPT] npc가 위치한 zone에 pc가 있을 때만 detect를 수행하도록 해주는 옵션(기본값은 no) -->
+	<option name='npc-detect-only-if-pc-exist-in-zone' value='yes'/>
+	<!-- [OPT] npc가 detect하는 interval(시간 간격) 설정(기본값은 1000(ms)). 테스트를 위해 BrainConst::DEFAULT_NPC_DETECT_INTERVAL 대신 사용 중이며 테스트가 끝나면 DEFAULT_NPC_DETECT_INTERVAL을 사용하도록 rollback 예정 -->
+	<option name='npc-detect-interval' value='1500'/>
+	<!-- [OPT] 위탁 화폐 거래소 사용(판매) 제한 레벨 적용 여부. (기본값은 no) -->
+	<option name='auction-escrow-limit-level-apply' value='no'/>
+	<!-- [OPT] 위탁 화폐 거래소 사용(판매) 제한 레벨. (기본값은 16) -->
+	<option name='auction-escrow-limit-level' value='16'/>
+	<!-- [OPT] 위탁 화폐 거래소 사용(입찰) 제한 레벨 적용 여부. (기본값은 no) -->
+	<option name='auction-escrow-bid-limit-level-apply' value='no'/>
+	<!-- [OPT] 위탁 화폐 거래소 사용(입찰) 제한 레벨. (기본값은 16) -->
+	<option name='auction-escrow-bid-limit-level' value='16'/>
+	<!-- [OPT] ContentQuota 기능 on/off -->
+	<option name='enable-content-quota' value='yes'/>
+	<!-- [OPT] 파티 waiting member 관련 버그 수정 적용 여부 설정.(기본값은 no) -->
+	<option name='party-waiting-bug-fix' value='yes'/>
+	<!-- [OPT] 케릭터 생성 혹은 외형 변경시 서버에서 validation 체크 여부.(기본값은 yes) -->
+	<option name='enable-check-character-appearance' value='yes'/>
+	<!-- [OPT] 공격 불가능하고, brain이 없거나 citizen인 npc를 effect를 사용해서 이동시키는 경우 로그를 남김. (기본값은 no) -->
+	<option name='log-npc-move-by-effect-enable' value='no'/>
+	<!-- [OPT] y로 설정할 경우, zone의 max-npc를 넘는 npc가 spawn될 경우에 서버가 crash된다. (기본값은 no) -->
+	<option name='crash-zone-npc-overflow' value='no'/>
+	<!-- [OPT] y로 설정할 경우, sync define을 readonly로 만들고 property sync 에서 field를 참조하게 한다. 해당 루틴에 메모리가 깨지는 것을 잡아내기 위해서이다. (기본값은 no) -->
+	<option name='use-syncdefine-readonly' value='no'/>
+	<!-- [OPT] y로 설정할 경우, 몇몇 action에 대해서 별도의 메모리 풀에서 메모리를 할당한다. (기본값은 y) -->
+	<option name='use-action-memory-pool' value='no'/>
+	<!-- [OPT] y로 설정할 경우, 몇몇 action에 대해서 할당한 메모리를 해제할 경우 freelist에 넣을 때 readonly로 설정해서 넣는다.(기본값은 y) -->
+	<option name='use-action-memory-pool-readonly-free-mem' value='no'/>
+	<!-- [OPT] skill latency trace를 위한 로그 출력 여부(service버전에는 비무장만 적용) -->
+	<option name='skill-latency-trace-log-enable' value='no'/>
+	<!-- [OPT] ModifyRecycleTime Effect에 의한 Class2 Recycle Group 처리가능 여부 설정 (기본값은 no) -->
+	<option name='enable-to-handle-class2-by-modify-recycle-time-effect' value='yes'/>
+
+	<!-- ==== market register option ==== -->
+	<!-- [OPT] y로 설정할 경우, 경매장 등록 시 아이템 개수에 따른 추가 수수료율을 적용한다. -->
+	<option name='enable-market-register-extra-tax' value='yes'/>
+
+	<!-- ==== tencent second password ==== -->
+	<!-- [OPT] tencent second password를 사용할 것인가. Default no -->
+	<option name='tencent-secondpassword-enable' value='no'/>
+	<!-- [OPT] tencent second password type for np -->
+	<option name='tencent-secondpassword-type' value='3'/>
+
+	<!-- ==== debugging log ==== -->
+	<!-- [OPT] [Debugging Log] 공통의 추적로그 기록여부, (기본값은 yes) -->
+	<option name='debugging-log-common-trace-log' value='no'/>
+	<!-- [OPT] [Debugging Log] Link문제 추적로그 기록여부, (기본값은 no) -->
+	<option name='debugging-log-link-problem-trace-log' value='no'/>
+
+	<!-- ==== ranking option ==== -->
+	<!-- [OPT] [랭킹] 보상리스트 갱신 주기. default=3600sec -->
+	<option name='ranking-reward-list-refresh-interval' value='3600'/>
+	<!-- [OPT] [랭킹] 문파 보상 리스트 처리 주기. default=10min -->
+	<option name='ranking-take-reward-interval' value='600'/>
+	<!-- [OPT] [랭킹] 문파 보상 수령시 일회 처리 문파 횟수. default=100 -->
+	<option name='ranking-take-reward-once-limit-count' value='100'/>
+	<!-- [OPT] [랭킹] TImeAttack을 사용할 때, 체크할 MaxTime. DB 저장 및 처리를 RemainTime으로 함.(MaxTime-소요시간). default=36000000, 단위 1/100sec. 100시간. -->
+	<option name='ranking-time-attack-max-time' value='36000000'/>
+
+</config>
+

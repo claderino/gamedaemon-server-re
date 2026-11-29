@@ -1,0 +1,748 @@
+<?xml version='1.0' encoding='utf-8'?>
+<config module='gamed'>
+
+	<!-- ==== NpcDeadBody ==== -->
+	<!-- [OPT] deadbody 안보이는 시간(ms) -->
+	<option name='deadbody-hide-duration' value='4000'/>
+	<!-- [OPT] deadbody 유지(ItemPouch가 존재하는) 시간(ms) -->
+	<option name='deadbody-decompose-duration' value='180000'/>
+	<!-- [OPT] item을 집을 수 있는 최대 거리(su) -->
+	<option name='max-pickup-item-distance' value='100'/>
+	<!-- [OPT] 담당자 분배 파우치 유지 시간.(ms) default 5분. Zone당 하나만 존재해야 함. 김홍재/ 주영찬/ 이유진 -->
+	<option name='distribution-pouch-decompose-duration' value='3600000'/>
+
+	<!-- ==== Pc ==== -->
+	<!-- [OPT] pc가 몬스터를 죽여 돈을 루팅해서 파티원에 배분할 때, 이 거리 내에 있어야 배분함(su) -->
+	<option name='pc-money-distribute-radius' value='625'/>
+	<!-- [OPT] manipulate할 수 있는 최대 거리(su, env의 ActionRadius부터 pc의 위치까지를 계산) -->
+	<option name='max-manipulate-distance' value='100'/>
+	<!-- [OPT] Teleport Action시간 -->
+	<option name='teleport-duration' value='10000'/>
+	<!-- [OPT] 기본 teleport 책정을 위한 거리 -->
+	<option name='teleport-default-distance' value='10'/>
+	<!-- [OPT] Teleport 비용 계산을 위한 스케일값. 0.01단위 -->
+	<option name='teleport-price-percent' value='10'/>
+	<!-- [OPT] 동굴 탈출 Action 시간 -->
+	<option name='escape-from-cave-duration' value='1000'/>
+	<!-- [OPT] Pc가 LevelUp을 할수 있는 Max값 -->
+	<option name='pc-level-max' value='55'/>
+	<!-- [OPT] 홍문신공 Level Max값 -->
+	<option name='pc-mastery-level-max' value='50'/>
+	<!-- [OPT] 홍문신공 사용 여부 설정 -->
+	<option name='mastery-level-enable' value='yes'/>
+	<!-- [OPT] 비무에서 홍문신공(mastery-ability)을 적용할지 여부. default:y -->
+	<option name='duel-mastery-ability-enable' value='no'/>
+	<!-- [OPT] 탈진 유지 시간, 해당 시간이 지나면 사망한다. -->
+	<option name='exhaustion-duration' value='80000'/>
+	<!-- [OPT] 실신 후 자동 부활될때까지의 시간(지옥도에서만 동작) -->
+	<option name='auto-respawn-duration' value='80000'/>
+	<!-- [OPT] 운기조식에 걸리는 시간 -->
+	<option name='restoration-duration' value='20000'/>
+	<!-- [OPT] 운기조식시 회복되는 Percent -->
+	<option name='restoration-percent' value='70'/>
+	<!-- [OPT] 운기조식 지원, 첫번째 지원시 감소되는 시간(단위 msec) -->
+	<option name='help-restoration-duration-1' value='6000'/>
+	<!-- [OPT] 운기조식 지원, 두번째 지원시 감소되는 시간(단위 msec) -->
+	<option name='help-restoration-duration-2' value='6000'/>
+	<!-- [OPT] 운기조식 지원, 세번째 지원시 감소되는 시간(단위 msec) -->
+	<option name='help-restoration-duration-3' value='6000'/>
+	<!-- [OPT] 운기조식 지원, 네번째 지원시 감소되는 시간(단위 msec) -->
+	<option name='help-restoration-duration-4' value='6000'/>
+	<!-- [OPT] 운기조식 지원, 다섯번째 지원시 감소되는 시간(단위 msec) -->
+	<option name='help-restoration-duration-5' value='6000'/>
+	<!-- [OPT] 탈진 되기 전 상태의 시간, 해당 시간동안은 룰에서 무시된다. -->
+	<option name='prepare-exhaustion-duration' value='5000'/>
+	<!-- [OPT] Costume을 Equip하는데 걸리는 시간. -->
+	<option name='equip-costume-duration' value='5000'/>
+	<!-- [OPT] 영기교환원으로부터 영기와 세력 공헌도 교환 시 영기당 세력공헌도 보상 비율 2배 보너스를 적용할 지 여부 (event를 위한 기능) -->
+	<option name='exchange-faction-score-multiply-twice-bonus-enable' value='no'/>
+	<!-- [OPT] FactionScore exchange 계산 공식에서 사용하는 Multiply Value의 Max값 -->
+	<option name='exchange-faction-score-multiply-value-max' value='3'/>
+	<!-- [OPT] 한 Pc가 가질수 있는 Max Faction Score -->
+	<option name='max-faction-score' value='30'/>
+	<!-- [OPT] 파티시 Killer가 FactionScore 얻을때 Bonus Percent 만큼 추가로 얻는다.(default는 20, 단위 %) -->
+	<option name='killer-faction-score-bonus-percent' value='0'/>
+	<!-- [OPT] FactionScore 를 선타자에게 줄것인지 여부 설정(default는 no) -->
+	<option name='give-faction-score-to-first-attacker' value='yes'/>
+	<!-- [OPT] 역사 평화상태에서 SP Regen 룰 활성화 여부 설정(default는 no) -->
+	<option name='destroyer-sp-regen-rule-enable' value='yes'/>
+	<!-- [OPT] 원양해역 있을수 있는 시간, 해당 시간이 지나면 사망한다. -->
+	<option name='oceanic-duration' value='10000'/>
+	<!-- [OPT] style-score-exp-bouns-1 를 경험치 보너스 더 얻을수 있는 StyleScore 단계의 min값. -->
+	<option name='style-score-exp-step-1' value='100'/>
+	<!-- [OPT] style-score-exp-bouns-2 를 경험치 보너스 더 얻을수 있는 StyleScore 단계의 min값. -->
+	<option name='style-score-exp-step-2' value='200'/>
+	<!-- [OPT] exp-bonus-1에서 exp 보너스로 얻을수 있는 퍼센트, 0.1단위. -->
+	<option name='style-score-exp-bonus-1' value='10'/>
+	<!-- [OPT] exp-bonus-1에서 exp 보너스로 얻을수 있는 퍼센트, 0.1단위. -->
+	<option name='style-score-exp-bonus-2' value='20'/>
+	<!-- [OPT] 채집,제작 경험치 Max -->
+	<option name='max-production-exp' value='32767'/>
+	<!-- [OPT] 최소 수리 시간 -->
+	<option name='minimum-repair-time' value='2000'/>
+	<!-- [OPT] 적정레벨 이하에서 인벤/창고 확장 시 부과되는 수수료 페널티율(0~100) -->
+	<option name='inventory-expand-penalty-percent' value='10'/>
+	<!-- [OPT] 아이템을 되사기 할 때 sell-price의 몇 percent로 되살 것인지를 설정 -->
+	<option name='rebuy-rate' value='100'/>
+	<!-- [OPT] 비무 태그매치에서 한 라운드 내 태그 스킬의 최대 사용 횟수. default=2, 담당자:이창용(서버팀), 장원석(시스템디자인팀) -->
+	<option name='duel-max-tag-skill-usage-count' value='2'/>
+	<!-- [OPT] 비무 태그매치에서 한 라운드 내 난입 스킬의 최대 사용 횟수. default=2, 담당자:이창용(서버팀), 장원석(시스템디자인팀) -->
+	<option name='duel-max-interference-skill-usage-count' value='3'/>
+	<!-- [OPT] 비무 태그매치에서 사용하는 태그 스킬의 ID, 담당자:이창용(서버팀), 장원석(시스템디자인팀) -->
+	<option name='duel-tag-skill-id' value='65021'/>
+	<!-- [OPT] 비무 태그매치에서 사용하는 난입 스킬의 ID, 담당자:이창용(서버팀), 장원석(시스템디자인팀) -->
+	<option name='duel-interference-skill-id' value='65022'/>
+	<!-- [OPT] 비무 태그매치에서 장외 대기 중 토큰 가져오기 요청의 쿨타임 시간 (단위:msec), 담당자:이창용(서버팀), 장원석(시스템디자인팀) -->
+	<option name='duel-take-tag-token-cooltime' value='5000'/>
+	<!-- [OPT] 캐릭터별 일일 상점에 판매할 수 있는 아이템 갯수 제한 기능 적용 여부 설정 -->
+	<option name='shop-sale-limit-enable' value='yes'/>
+	<!-- [OPT] 캐릭터별 일일 상점에 판매할 수 있는 아이템 갯수 제한 -->
+	<option name='shop-sale-limit-count' value='2500'/>
+	<!-- [OPT] 케릭터별 일일 상점 판매 아이템 갯수 초기화 시간. 0 ~ 23시 사이. -->
+	<option name='shop-sale-count-daily-reset-time' value='6'/>
+	<!-- [OPT] 낙사 데미지로 죽는 경우 삭제 및 낙사 버그 수정 -->
+	<option name='fall-bug-fix-enable' value='yes'/>
+	<!-- [OPT] 단위는 su(1su=8cm). 공중에 있는 creature의 경우 바닥에서 해당 높이내에 있으면 바닦에 있는 상태로 인정해준다. 이 경우 스킬 사용시 공중이 아닌 것으로 판정 -->
+	<option name='max-stand-height' value='28'/>
+	<!-- [OPT] 보석2.0를 사용하는지 여부(보석2.0 적용시 무기의 보석 슬롯 각형이 의미없어진다. 모두 열린상태로 변경) -->
+	<option name='apply-weapon-gem-renewal' value='yes'/>
+	<!-- [OPT] 최승현 / 노융철 / yes or no / 무기 보석 슬롯 5, 6 확장 및 슬롯 오픈시 확률 적용 및 비용 지불하며 반드시 apply-weapon-gem-renewal항목이 yes 여야 함 -->
+	<option name='apply-weapon-expansion-gem-slot' value='yes'/>
+	<!-- [OPT] 개선된 아이템 봉인해제(unseal)를 사용하는지 여부 -->
+	<option name='apply-unseal-renewal' value='yes'/>
+	<!-- [OPT] 쿨타임 구조 변경 Renewal 사용하는지 여부 셋팅 -->
+	<option name='apply-recycle-time-renewal' value='yes'/>
+	<!-- [OPT] 아이템 파우치에서 Money 자동 습득하는지(파우치2.0) 여부 셋팅 -->
+	<option name='apply-item-pouch-renewal' value='yes'/>
+	<!-- [OPT] 파티 매칭시 직업 중복을 허용할 것인지(4인, 6인 파티여부 상관없이) 여부 셋팅 -->
+	<option name='apply-party-matching-renewal' value='yes'/>
+	<!-- [OPT] 보패카드 생성 기능 적용 여부 설정 -->
+	<option name='gem-card-enable' value='no'/>
+	<!-- [OPT] 아이템 잠금 기능 사용 여부 설정 -->
+	<option name='item-lock-enable' value='no'/>
+	<!-- [OPT] 아이템 잠금해제 대기시간. 변경 시 기존 아이템의 잠금해제 대기시간은 유지된다. 시간단위로 입력. default는 72시간 -->
+	<option name='item-unlock-duration' value='259200'/>
+	<!-- [OPT] 하트 시스템 적용 여부. default n. -->
+	<option name='heart-count-enable' value='yes'/>
+	<!-- [OPT] DB에 저장되는 하트 갯수의 Max, default는 5 -->
+	<option name='max-heart-count' value='5'/>
+	<!-- [OPT] Instant하트를 BM하트보다 우선하여 소모. (default=n), 담당자:이창용(서버팀), 이상인(한국라이브팀) -->
+	<option name='consume-instant-heart-priorly' value='no'/>
+	<!-- [OPT] 콤보 성공 시 증가할 Score Rate -->
+	<option name='skill-score-rate-on-combo' value='2'/>
+	<!-- [OPT] 킬 시 증가할 Score Rate -->
+	<option name='skill-score-rate-on-kill' value='10'/>
+	<!-- [OPT] 합격기 시도 시 증가할 Score Rate -->
+	<option name='skill-score-rate-on-try-immune-break' value='5'/>
+	<!-- [OPT] 합격기 성공 시 증가할 Score Rate -->
+	<option name='skill-score-rate-on-success-immune-break' value='10'/>
+	<!-- [OPT] 상태이상 적용시 증가할 Score Rate -->
+	<option name='skill-score-rate-on-abnormal' value='2'/>
+	<!-- [OPT] 기본 Combo 시간 -->
+	<option name='skill-score-default-combo-duration' value='3000'/>
+	<!-- [OPT] 콤보 카운트가 100~199일때의 Combo 시간 -->
+	<option name='skill-score-combo-duration-in-100-199' value='2000'/>
+	<!-- [OPT] 콤보 카운트가 200 이상일때 Combo 시간 -->
+	<option name='skill-score-combo-dDuration-more-than-200' value='1000'/>
+	<!-- [OPT] 아이템 성장 효율 레벨 공식에서 사용하는 계수 1. 1 ~ 100 사이. -->
+	<option name='item-growth-coefficient-1' value='250'/>
+	<!-- [OPT] 아이템 성장 효율 레벨 공식에서 사용하는 계수 2 -->
+	<option name='item-growth-coefficient-2' value='0'/>
+	<!-- [OPT] 아이템 성장에 실패 할 수 있는 최고 등급 -->
+	<option name='item-growth-fail-available-grade' value='1'/>
+	<!-- [OPT] 비무에서 장착 아이템을 Disable할 것인지 여부 셋팅, default는 n -->
+	<option name='disable-item-in-duel' value='yes'/>
+	<!-- [OPT] 기여도 리스트를 최대 80명까지 받을 수 있도록 설정할 보스 npc -->
+	<option name='boss-npc-set-to-max-contribution-list' value='ME_WA_UnbalanceZombieBScaleUp1_0005'/>
+	<!-- [OPT] 기여도 리스트를 최대 50명까지 받을 수 있도록 설정할 보스 npc2, 담당자:최연준(서버팀), 이채선(겨울팀), 백현종(여름팀) -->
+	<option name='boss-npc-set-to-max-contribution-list-2' value='ME_SA_BFF_HoncheonPileBunkerEmpire_0001'/>
+	<!-- [OPT] 기여도 리스트를 최대 50명까지 받을 수 있도록 설정할 보스 npc3, 담당자:최연준(서버팀), 이채선(겨울팀), 백현종(여름팀) -->
+	<option name='boss-npc-set-to-max-contribution-list-3' value='ME_SA_bff_MuRimPileBunkerEmpire_0001'/>
+	<!-- [OPT] zone 단위로 social-action을 broadcast 시킬 수 있는 npc, 담당자: 이주훈(서버팀), 백현종(여름팀) -->
+	<option name='zone-broadcast-social-action-npc' value='ME_SA_BFF_Dummy_0001'/>
+	<!-- [OPT] zone 단위로 social-action을 broadcast 시킬 수 있는 npc2, 담당자: 장승용(서버팀), 안용성(컨텐츠 디자인 1팀) -->
+	<option name='zone-broadcast-social-action-npc-2' value=''/>
+	<!-- [OPT] ZoneNpcSpawnEvent 사용 여부. default n. -->
+	<option name='zone-npc-spawn-event-enable' value='no'/>
+	<!-- [OPT] ZoneTriggerEvent가 설정되어 max-event-channel을 적용할 geozone id. 담당자: 이주훈(서버팀), 김이영(컨텐츠 디자인 4팀). -->
+	<option name='max-event-channel-geozone' value='0'/>
+	<!-- [OPT] 지옥도 시스템을 ZoneTriggerEvent 시스템을 적용한 버전으로 실행시킬 것인지 여부. default n. -->
+	<option name='guild-battle-field-entrance-renewal-enable' value='no'/>
+	<!-- [OPT] 주술사의 소환체인 강림체가 despawn 되어야 하는 거리(su), 해당 거리 보다 멀리 떨어져있으면 Despawn -->
+	<option name='despawn-advent-soul-distance' value='600'/>
+	<!-- [OPT] 캐릭터가 접속시 attach시켜줄 effect Id(이벤트 용도), default는 0(effect를 붙이지 않음) -->
+	<option name='event-effect' value='0'/>
+	<!-- [OPT] 퀘스트 완료 시 주는 보상 경험치에 추가로 주는 보너스 경험치(단위, 이벤트 용도) -->
+	<option name='quest-reward-exp-bonus-rate' value='0'/>
+	<!-- [OPT] ContentsBan, 부유도 입장 제한 기능에서 부유도에서 접속할 경우 이동시킬 geozone 설정. 담당자:김영원(서버팀), 정현욱(디렉터직속) -->
+	<option name='contentsban-factionbattlefield-reentrance-geozone' value='2010'/>
+	<!-- [OPT] ContentsBan, 부유도 입장 제한 기능에서 부유도에서 접속할 경우 이동시킬 geozone의 pc spawn id 설정. 담당자:김영원(서버팀), 정현욱(디렉터직속) -->
+	<option name='contentsban-factionbattlefield-reentrance-pcspawnid' value='1'/>
+	<!-- [OPT] 부유도로 월드 접속 시 활성화된 세력이 없을 경우 이동시킬 geozone 설정. 성별/종족 변경권 사용에 의한 세력 의상 탈의에 대한 대비이며 content ban과 동일한 값 사용, 담당자:이영현(서버팀), 김지현(시스템디자인) -->
+	<option name='deactivated-faction-factionbattlefield-reentrance-geozone' value='2010'/>
+	<!-- [OPT] 부유도로 월드 접속 시 활성화된 세력이 없을 경우 이동시킬 geozone의 pc spawn id 설정. 성별/종족 변경권 사용에 의한 세력 의상 탈의에 대한 대비이며 content ban과 동일한 값 사용, 담당자:이영현(서버팀), 김지현(시스템디자인) -->
+	<option name='deactivated-faction-factionbattlefield-reentrance-pcspawnid' value='1'/>
+	<!-- [OPT] 구 옷장(Wardrobe depot)에 grocery 아이템('sealed' type 제외) 넣기 허용 여부. default n. -->
+	<option name='enable-put-grocery-into-wardrobe' value='yes'/>
+	<!-- [OPT] 기여도 2.0 활성화 여부 설정. 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='contribution-system-renewal-enable' value='yes'/>
+	<!-- [OPT] 검사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='blade-master-link-contribution-percent' value='900'/>
+	<!-- [OPT] 권사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='kungfu-fighter-link-contribution-percent' value='900'/>
+	<!-- [OPT] 기공사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='force-master-link-contribution-percent' value='900'/>
+	<!-- [OPT] 역사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='destroyer-link-contribution-percent' value='900'/>
+	<!-- [OPT] 소환사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='summoner-link-contribution-percent' value='900'/>
+	<!-- [OPT] 암살자의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='assassin-link-contribution-percent' value='900'/>
+	<!-- [OPT] 귀검사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='sword-master-link-contribution-percent' value='900'/>
+	<!-- [OPT] 주술사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='warlock-link-contribution-percent' value='900'/>
+	<!-- [OPT] 기권사의 link effect에 대한 기여도 산정 시 dps에 대한 조정률(). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='soul-fighter-link-contribution-percent' value='900'/>
+	<!-- [OPT] link effect에 대한 기여도 산정 시 기여도가 인정되는 link 경과 시간에 대한 상한선 (ms). 담당자:이주훈(서버팀), 노융철(시스템 디자인 팀) -->
+	<option name='link-contribution-time-limit' value='10000'/>
+	<!-- [OPT] BOT/Spammer 신고 기능을 사용할 수 있는 캐릭터의 최소 레벨. 0으로 설정 시 제한 없음. 담당자:이영현(서버팀), 김흠민(B&S 개발실) -->
+	<option name='bot-spammer-report-pc-level-min' value='0'/>
+	<!-- [OPT] 무한의 탑 attraction 활성화 여부. 담당자:이주훈(서버팀), 오경득(컨텐츠디자인2팀) -->
+	<option name='duel-bot-challenge-attraction-enable' value='yes'/>
+	<!-- [OPT] 무한의 탑 attraction에서 duel-bot 스폰 후 자동 전투 시작 모드로 동작시킬 지 여부. 담당자:이주훈(서버팀), 오경득(컨텐츠디자인2팀) -->
+	<option name='duel-bot-challenge-auto-combat-start' value='no'/>
+
+	<!-- ==== Duel. G는 GameDaemon, A는 ArenaDaemon ==== -->
+	<!-- [OPT] A.최대 비무 포인트 설정 -->
+	<option name='max-duel-point' value='60000'/>
+	<!-- [OPT] A.2연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-2-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.3연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-3-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.4연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-4-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.5연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-5-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.6연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-6-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.7연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-7-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.8연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-8-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.9연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-9-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.10연승 보너스 퍼센트, 단위 1% -->
+	<option name='duel-point-10-straight-win-bonus-percent' value='0'/>
+	<!-- [OPT] A.비무 Solo 대전 시 판정승 여부를 체크할 RatingVale, 비무 대결자들의 Rating이 해당 수치보다 차이가 나야 판정승이 나온다. Default는 2000 -->
+	<option name='duel-decision-rating-value' value='2000'/>
+	<!-- [OPT] A.비무 판정승 리뉴얼 적용. default는 no -->
+	<option name='apply-duel-decision-rule-renewal' value='yes'/>
+	<!-- [OPT] A.비무 레이팅 계산시 사용하는 배치고사 룰을 결정. 0=BIN(기존방식), 1=DOUBLE_ELO(ELO 2배) -->
+	<option name='duel-rating-beginner-rule' value='1'/>
+	<!-- [OPT] A.비무 레이팅 계산시 사용하는 배치고사 횟수 -->
+	<option name='duel-rating-beginner-value' value='5'/>
+	<!-- [OPT] A.비무 배치고사 결과 최소 값, default 130000 -->
+	<option name='duel-rating-beginner-min' value='130000'/>
+	<!-- [OPT] A.비무 배치고사 결과 최대 값, default 155000 -->
+	<option name='duel-rating-beginner-max' value='155000'/>
+	<!-- [OPT] A.비무 배치고사 결과 보정 배수용 상수, default 2 -->
+	<option name='duel-rating-beginner-multiple-const' value='3'/>
+	<!-- [OPT] A.비무 레이팅 계산 Step1, value1 < Ra < value2 기간의 const, 3200 -->
+	<option name='duel-rating-step-1-const' value='3200'/>
+	<!-- [OPT] A.비무 레이팅 계산 Step1, value1, 90000 -->
+	<option name='duel-rating-step-1-value-1' value='80000'/>
+	<!-- [OPT] A.비무 레이팅 계산 Step1, value2, 210000 -->
+	<option name='duel-rating-step-1-value-2' value='200000'/>
+	<!-- [OPT] A.비무 레이팅 계산 Step2, value1 < Ra < value2 기간의 const, 3200 -->
+	<option name='duel-rating-step-2-const' value='2400'/>
+	<!-- [OPT] A.비무 레이팅 계산 Step2, value1, 60000 -->
+	<option name='duel-rating-step-2-value-1' value='50000'/>
+	<!-- [OPT] A.비무 레이팅 계산 Step2, value2, 240000 -->
+	<option name='duel-rating-step-2-value-2' value='230000'/>
+	<!-- [OPT] A.비무 레이팅 계산 Step3, Ra <= Step2.value1 or Ra >= Step2.value2 기간의 const, 1600 -->
+	<option name='duel-rating-step-3-const' value='1600'/>
+	<!-- [OPT] A.비무 레이팅 계산 패자 점수 보정 적용. default no -->
+	<option name='duel-loser-rating-score-revise-enable' value='yes'/>
+	<!-- [OPT] A.비무 레이팅 계산 패자 점수 보정 구간 최저값(Ra old 기준). default 130000 -->
+	<option name='duel-loser-rating-score-revise-min' value='130000'/>
+	<!-- [OPT] A.비무 레이팅 계산 패자 점수 보정 구간 최대값(Ra old 기준). default 159999 -->
+	<option name='duel-loser-rating-score-revise-max' value='160000'/>
+	<!-- [OPT] A.비무 3vs3 태그매치 사용 여부. default는 no -->
+	<option name='duel-3vs3-tag-match-enable' value='yes'/>
+	<!-- [OPT] A.비무 레이팅 스코어 계산시 myRate(no), teamRate(yes) 중 어느것을 사용할지 여부. default는 no -->
+	<option name='duel-rating-score-using-team-score' value='yes'/>
+	<!-- [OPT] G.비무 ArenaLobby에서 매칭된 후 상대편 정보를 클라이언트로 전달할지 여부. default는 no -->
+	<option name='duel-provide-arenalobby-enemy-info' value='no'/>
+
+	<!-- ==== Party Battle Field. G는 GameDaemon, A는 ArenaDaemon ==== -->
+	<!-- [OPT] G.A. 최대 전장 포인트 설정 -->
+	<option name='max-party-battle-point' value='60000'/>
+	<!-- [OPT] 용오름 계곡에서 기여도가 부족한 플레이어에게 보상 획득을 주지 않는 기능의 활성화 여부. 담당자:이주훈(서버팀), 신정훈(콘텐츠 2팀) -->
+	<option name='occupation-war-no-game-by-idleness-decision-enable' value='yes'/>
+	<!-- [OPT] 용오름 계곡에서 기여도가 있음을 인정받을 수 있는 최소 데미지(pc가 가한 총 데미지와 비교) 설정. 담당자:이주훈(서버팀), 신정훈(콘텐츠 2팀) -->
+	<option name='occupation-war-no-game-decision-min-damage' value='20000'/>
+	<!-- [OPT] 흰고래 호수에서 기여도가 부족한 플레이어에게 보상 획득을 주지 않는 기능의 활성화 여부. 담당자:장승용(서버팀), 정주영(컨텐츠디자인3팀) -->
+	<option name='capture-the-flag-no-game-by-idleness-decision-enable' value='yes'/>
+	<!-- [OPT] 흰고래 호수에서 기여도가 있음을 인정받을 수 있는 최소 데미지(pc가 가한 총 데미지와 비교) 설정. 담당자:장승용(서버팀), 정주영(컨텐츠디자인3팀) -->
+	<option name='capture-the-flag-no-game-decision-min-damage' value='20000'/>
+	<!-- [OPT] G.A. 파티전장 사용 여부. no 일 경우 아레나로비 전장탭 선택 불가. 매칭 불가. default는 no -->
+	<option name='party-battle-field-zone-enable' value='yes'/>
+	<!-- [OPT] G.파티전장 ArenaLobby에서 매칭된 후 상대편 정보를 클라이언트로 전달할지 여부. default는 no -->
+	<option name='partybattle-provide-arenalobby-enemy-info' value='no'/>
+	<!-- [OPT] A.전장 레이팅 계산시 사용하는 배치고사 횟수 -->
+	<option name='party-battle-rating-beginner-value' value='5'/>
+	<!-- [OPT] A.전장 배치고사 결과 최소 값, default 130000 -->
+	<option name='party-battle-rating-beginner-min' value='130000'/>
+	<!-- [OPT] A.전장 배치고사 결과 최대 값, default 155000 -->
+	<option name='party-battle-rating-beginner-max' value='155000'/>
+	<!-- [OPT] A.전장 배치고사 결과 보정 배수용 상수, default 2 -->
+	<option name='party-battle-rating-beginner-multiple-const' value='3'/>
+	<!-- [OPT] A.전장 하 그룹군 Rating 최저 값, default 130000 -->
+	<option name='party-battle-rating-score-range-1' value='130000'/>
+	<!-- [OPT] A.전장 하 그룹군 Rating 최대 값, default 172000 -->
+	<option name='party-battle-rating-score-range-2' value='172000'/>
+	<!-- [OPT] A.전장 상 그룹군 Rating 최저 값, default 178000 -->
+	<option name='party-battle-rating-score-range-3' value='178000'/>
+	<!-- [OPT] A.전장 상 그룹군 Rating 최대 값, default 220000 -->
+	<option name='party-battle-rating-score-range-4' value='220000'/>
+	<!-- [OPT] A.전장 레이팅 계산 Step1, value1 < Ra < value2 기간의 const, 3200 -->
+	<option name='party-battle-rating-step-1-const' value='3200'/>
+	<!-- [OPT] A.전장 레이팅 계산 Step1, value1, 80000 -->
+	<option name='party-battle-rating-step-1-value-1' value='90000'/>
+	<!-- [OPT] A.전장 레이팅 계산 Step1, value2, 200000 -->
+	<option name='party-battle-rating-step-1-value-2' value='210000'/>
+	<!-- [OPT] A.전장 레이팅 계산 Step2, value1 < Ra < value2 기간의 const, 2400 -->
+	<option name='party-battle-rating-step-2-const' value='2400'/>
+	<!-- [OPT] A.전장 레이팅 계산 Step2, value1, 50000 -->
+	<option name='party-battle-rating-step-2-value-1' value='60000'/>
+	<!-- [OPT] A.전장 레이팅 계산 Step2, value2, 230000 -->
+	<option name='party-battle-rating-step-2-value-2' value='240000'/>
+	<!-- [OPT] A.전장 레이팅 계산 Step3, Ra <= Step2.value1 or Ra >= Step2.value2 기간의 const, 1600 -->
+	<option name='party-battle-rating-step-3-const' value='1600'/>
+	<!-- [OPT] A.길드전장 하 그룹군 Rating 최저 값, default 130000 -->
+	<option name='guild-combat-rating-score-range-1' value='130000'/>
+	<!-- [OPT] A.길드전장 하 그룹군 Rating 최대 값, default 172000 -->
+	<option name='guild-combat-rating-score-range-2' value='172000'/>
+	<!-- [OPT] A.길드전장 상 그룹군 Rating 최저 값, default 178000 -->
+	<option name='guild-combat-rating-score-range-3' value='178000'/>
+	<!-- [OPT] A.길드전장 상 그룹군 Rating 최대 값, default 220000 -->
+	<option name='guild-combat-rating-score-range-4' value='220000'/>
+	<!-- [OPT] A.길드전장 레이팅 계산 Step1, value1 < Ra < value2 기간의 const, 3200 -->
+	<option name='guild-combat-rating-step-1-const' value='3200'/>
+	<!-- [OPT] A.길드전장 레이팅 계산 Step1, value1, 80000 -->
+	<option name='guild-combat-rating-step-1-value-1' value='90000'/>
+	<!-- [OPT] A.길드전장 레이팅 계산 Step1, value2, 200000 -->
+	<option name='guild-combat-rating-step-1-value-2' value='210000'/>
+	<!-- [OPT] A.길드전장 레이팅 계산 Step2, value1 < Ra < value2 기간의 const, 2400 -->
+	<option name='guild-combat-rating-step-2-const' value='2400'/>
+	<!-- [OPT] A.길드전장 레이팅 계산 Step2, value1, 50000 -->
+	<option name='guild-combat-rating-step-2-value-1' value='60000'/>
+	<!-- [OPT] A.길드전장 레이팅 계산 Step2, value2, 230000 -->
+	<option name='guild-combat-rating-step-2-value-2' value='240000'/>
+	<!-- [OPT] A.길드전장 레이팅 계산 Step3, Ra <= Step2.value1 or Ra >= Step2.value2 기간의 const, 1600 -->
+	<option name='guild-combat-rating-step-3-const' value='1600'/>
+
+	<!-- ==== field play and tendency ==== -->
+	<!-- [OPT] G. 최대 필드 플레이 포인트(천도) 설정 -->
+	<option name='max-field-play-point' value='60000'/>
+
+	<!-- ==== Arena ==== -->
+	<!-- [OPT] 빌더 컴앤드로 전장 이동시 geozone id -->
+	<option name='geozone-for-builder-arena-move' value='4815'/>
+	<!-- [OPT] 빌더 컴앤드로 전장 이동시 pcspawn id -->
+	<option name='pcspawn-for-builder-arena-move' value='1'/>
+
+	<!-- ==== Faction ==== -->
+	<!-- [OPT] Faction Level Max값 -->
+	<option name='faction-level-max' value='10'/>
+	<!-- [OPT] Faction 이적시 필요한 money cost -->
+	<option name='faction-transfer-money-cost' value='1000'/>
+	<!-- [OPT] Faction 이적시 제한이 될 비율, 단위는 1 percent -->
+	<option name='faction-transfer-limit-percent' value='51'/>
+	<!-- [OPT] Faction 이적시 제한이 발동될 faction 가입자수 -->
+	<option name='faction-transfer-limit-pc-count' value='5000'/>
+	<!-- [OPT] Faction 이적시 공헌도 보존기능 사용 여부 -->
+	<option name='use-reserve-faction-reputation' value='yes'/>
+	<!-- [OPT] Faction 이적시 공헌도가 보존되는 본인 Faction의 비율, 단위는 1 percent -->
+	<option name='reserve-faction-reputation-limit-percent' value='51'/>
+
+	<!-- ==== Party ==== -->
+	<!-- [OPT] 파티의 픽업룰 (0:자유획득, 1:순서대로 획득, 2:담당자 지정) -->
+	<option name='party-pickup-rule' value='0'/>
+	<!-- [OPT] 파티의 간이경매 진행하는 ItemGrade, 0일때는 간이경매 하지 않음 -->
+	<option name='party-auction-item-grade' value='4'/>
+	<!-- [OPT] 김홍재/ 이동민/ 김흠민/ 파티의 간이경매 진행 설정 가능한 MaxItemGrade, 해당 값 이하으로만 파티 간이 경매 등급으로 설정할 수 있음.(기본값5) -->
+	<option name='party-auction-setting-max-item-grade' value='5'/>
+	<!-- [OPT] 김영원 / 이유진 / yes or no / 파티 지원 시 수신자가 초대 권한이 없으면 파티장에서 연계하는 기능 사용 여부. TX 8/8 스펙. default no. -->
+	<option name='party-suggest-to-leader-enable' value='yes'/>
+	<!-- [OPT] 김홍재/ 주영찬/ 안용성/ yes or no / 파티 추방 투표 사용 여부. default no. -->
+	<option name='party-vote-enable' value='yes'/>
+	<!-- [OPT] 김도훈/ 노융철/ yes or no / G.A. 파티 추방 온라인 멤버 투표 사용 여부. default no. -->
+	<option name='party-vote-online-member-banish-enable' value='no'/>
+	<!-- [OPT] 파티 추방 투표 쿨타임. 초단위 default 30초 -->
+	<option name='party-vote-cast-cooltime' value='30'/>
+	<!-- [OPT] 김홍재/ 박재훈/ 이유진/ Team or 파티상태에서 HP가 MAXHP의 특정 수치가 되었을 경우에 Alert을 줌. default 25. -->
+	<option name='party-hp-alert-percent' value='35'/>
+
+	<!-- ==== Npc ==== -->
+	<!-- [OPT] npc가 field item을 drop할 경우, npc의 기본 radius값에 이 값을 더한 위치에 fielditem을 떨어뜨린다(su) -->
+	<option name='npc-field-item-drop-radius' value='10'/>
+	<!-- [OPT] npc가 field item을 drop할 경우, npc의 기본 yaw값에 이 값을 더한 방위로 fielditem을 떨어뜨린다. 0~359 -->
+	<option name='npc-field-item-drop-angle' value='90'/>
+	<!-- [OPT] npc가 ticket을 받아서 pc를 둘러 쌀 때, 새로 받은 위치와 현재 위치와의 거리차가 이 거리 안이면 움직이지 않는다(su) -->
+	<option name='npc-min-ticket-move' value='20'/>
+	<!-- [OPT] npc 의 최대 추적 시간. 이 시간 동안 타겟까지의 경로를 산출하지 못했다면, hate를 제거한다. -->
+	<option name='npc-max-chase-duration' value='8000'/>
+	<!-- [OPT] npc hate 유지 시간(ms) -->
+	<option name='npc-hate-ignore-time' value='60000'/>
+	<!-- [OPT] npc hate 유지 시간(ms) - 숨은 대상에 대해서. -->
+	<option name='npc-hate-ignore-time-hidden' value='15000'/>
+	<!-- [OPT] npc와 npc간에 detect를 할 거리차(su). 최대 40M(500su) -->
+	<option name='npc-eve-detect-range' value='125'/>
+	<!-- [OPT] npc가 사망시 exp를 주는 거리(su) -->
+	<option name='npc-exp-give-radius' value='625'/>
+	<!-- [OPT] npc 사망시 pc에게 경험치 줄 최소 레벨차. (레벨차가 더 작아도 경험치를 더 주지 않는다) -->
+	<option name='npc-exp-min-level' value='2'/>
+	<!-- [OPT] npc 사망시 pc에게 경험치 줄 최대 레벨차. (레벨차가 더 나면 경험치를 주지 않는다) -->
+	<option name='npc-exp-max-level' value='9'/>
+	<!-- [OPT] Exp Modify 공식2 적용을 위한 Npc Level -->
+	<option name='npc-level-for-exp2-formula' value='45'/>
+	<!-- [OPT] Exp Modify 공식2에 사용되는 min Level -->
+	<option name='npc-exp2-min-level' value='2'/>
+	<!-- [OPT] Exp Modify 공식2에 사용되는 max Level -->
+	<option name='npc-exp2-max-level' value='6'/>
+	<!-- [OPT] Exp Modify 공식2에 사용되는 const 값 -->
+	<option name='exp2-const' value='5'/>
+	<!-- [OPT] Exp Modify 공식3 적용을 위한 Pc의 Mastery Level -->
+	<option name='mastery-level-for-exp3-formula' value='30'/>
+	<!-- [OPT] Exp Modify 공식3에 사용되는 min Mastery Level -->
+	<option name='exp3-min-mastery-level' value='1'/>
+	<!-- [OPT] Exp Modify 공식3에 사용되는 max Mastery Level -->
+	<option name='exp3-max-mastery-level' value='4'/>
+	<!-- [OPT] Exp Modify 공식3에 사용되는 const 값 -->
+	<option name='exp3-const' value='2'/>
+	<!-- [OPT] 파티 인원에 따른 경험치 가중치. 이 값을 곱한 후 100으로 나눈다. -->
+	<option name='npc-exp-party-modify' value='20'/>
+	<!-- [OPT] Knockback시 Cell의 Floor에 붙여야 하는 거리(su). 해당 거리보다 z차이가 나지 않으면 붙인다. -->
+	<option name='npc-attach-floor-distance' value='137'/>
+	<!-- [OPT] yes로 설정하면, npc 길찾기시 마지막 위치와 타겟 위치의 cell이 같으면, 마지막 위치에 타겟 위치를 설정한다. -->
+	<option name='npc-pathfind-skip-last-cell' value='no'/>
+	<!-- [OPT] npc가 추적시, Ticket 위치를 목적지로 설정합니다. (no 일 경우는 target의 위치를 목적지로 설정합니다.) -->
+	<option name='npc-ticket-position-chase-mode' value='yes'/>
+	<!-- [OPT] npc로부터 money looting 시 reward data에서 결정된 money 액수를 얼마만큼 지급할 것인지 결정하는 비율(기본은 100%, 최소:0%, 최대200%) -->
+	<option name='npc-looting-money-reward-percent' value='100'/>
+
+	<!-- ==== Summon ==== -->
+	<!-- [OPT] 소환수 이름 허용가능 최소 글자수 -->
+	<option name='summoned-allow-name-len-min' value='3'/>
+	<!-- [OPT] 소환수 이름 허용가능 최대 글자수 -->
+	<option name='summoned-allow-name-len-max' value='16'/>
+	<!-- [OPT] 소환수 이름 허용가능 공백수 -->
+	<option name='summoned-allow-name-space-amount' value='1'/>
+	<!-- [OPT] 소환수가 사라졌을때, 마스터에게 hate 전달하는 비율(Percent) -->
+	<option name='summoned-disappeared-hate-transfer-rate' value='1'/>
+	<!-- [OPT] 존 이동 시에 소환수의 spawn 위치에 대한 유효거리(소환사와의 거리로 체크한다.) -->
+	<option name='summoned-spawn-position-validate-range' value='125'/>
+	<!-- [OPT] yes로 설정하면 소환수 이름에 숫자 추가 가능 -->
+	<option name='summoned-enable-numeric-for-name' value='yes'/>
+	<!-- [OPT] yes로 설정하면 소환수 이름을 첫글자는 대문자, 나머지는 소문자로 강제함 -->
+	<option name='summoned-force-sentence-case-for-name' value='yes'/>
+	<!-- [OPT] yes로 설정하면 소환수 이름에 언어혼용 가능 -->
+	<option name='summoned-enable-multilingual-for-name' value='no'/>
+	<!-- [OPT] 소환수 이름 사용 불가 문자열 -->
+	<option name='summoned-forbidden-characters-for-name' value=''/>
+
+	<!-- ==== Chatting ==== -->
+	<!-- [OPT] 채팅 사용 불가 문자열. '*'로 replace됨 -->
+	<option name='forbidden-characters-for-chatting' value=''/>
+	<!-- [OPT] 오픈 채널 채팅 가능 최저레벨을 설정합니다. (0일 경우 최저레벨 없음) -->
+	<option name='min-level-for-chatting' value='13'/>
+
+	<!-- ==== Combat ==== -->
+	<!-- [OPT] Event가 발생한 후 CombatMode가 유지되는 시간(퍼시스턴트존을 제외한 존에서) -->
+	<option name='combat-mode-time' value='35000'/>
+	<!-- [OPT] Npc나 Kill에 의해 CombatMode가 꺼질때의 대기 시간(퍼시스턴트존을 제외한 존에서) -->
+	<option name='combat-mode-release-duration' value='4000'/>
+	<!-- [OPT] Event가 발생한 후 CombatMode가 유지되는 시간(퍼시스턴트존에서) -->
+	<option name='combat-mode-time-in-persistant' value='5000'/>
+	<!-- [OPT] Event가 발생한 후 Event Skill을 쓸수 있는 시간. -->
+	<option name='event-skill-duration' value='3000'/>
+	<!-- [OPT] ChainSkill Gather시에 caster와 gather될 Target과의 LineOfSight 체크를 할것이지 여부 설정 -->
+	<option name='check-los-in-chain-gather' value='yes'/>
+	<!-- [OPT] 부활 후 룰제외(타겟제외, 디텍트제외)가 유지되는 시간. -->
+	<option name='revive-exception-rule-time' value='2000'/>
+	<!-- [OPT] Hit, Critical, Parry Event발생시 내구도 소모될 양. -->
+	<option name='consume-durability-cost' value='1'/>
+	<!-- [OPT] Dead 시 내구도 소모되는 양 -->
+	<option name='consume-durability-cost-by-dead' value='5'/>
+	<!-- [OPT] Hit, Critical Event발생시 내구도 소모될 확률(단위%) -->
+	<option name='consume-durability-probability-by-hit' value='1'/>
+	<!-- [OPT] Attacked Event발생시 내구도 소모될 확률(단위%) -->
+	<option name='consume-durability-probability-by-attacked' value='0'/>
+	<!-- [OPT] Parry Event발생시 내구도 소모될 확률(단위%) -->
+	<option name='consume-durability-probability-by-parry' value='0'/>
+	<!-- [OPT] Skill Varation 초기화 비용 계산에 사용하는 상수. -->
+	<option name='initialize-skill-variation-constant' value='2'/>
+	<!-- [OPT] campfire 생성할 수 있는 다른 campfire와의 거리, default는 625 su(5000cm) -->
+	<option name='campfire-make-distance' value='625'/>
+	<!-- [OPT] campfire 효과(수리, 음식효과 증폭)가 미치는 거리, default는 125 su(1000cm) -->
+	<option name='check-campfire-distance' value='63'/>
+	<!-- [OPT] campfire 효과(수리, 음식효과 증폭)가 미치는 높이, default는 125 su(1000cm) -->
+	<option name='check-campfire-height' value='13'/>
+	<!-- [OPT] campfire 효과(수리, 음식효과 증폭)가 미치는 깊이, default는 125 su(1000cm) -->
+	<option name='check-campfire-depth' value='63'/>
+	<!-- [OPT] 용기둥 campfire 효과(수리, 음식효과 증폭)가 미치는 거리, default는 125 su(1000cm) -->
+	<option name='check-campfire-party-match-distance' value='125'/>
+	<!-- [OPT] 용기둥 campfire 효과(수리, 음식효과 증폭)가 미치는 높이, default는 125 su(1000cm) -->
+	<option name='check-campfire-party-match-height' value='13'/>
+	<!-- [OPT] 용기둥 campfire 효과(수리, 음식효과 증폭)가 미치는 깊이, default는 125 su(1000cm) -->
+	<option name='check-campfire-party-match-depth' value='88'/>
+
+	<!-- ==== Knockback ==== -->
+	<!-- [OPT] 넉백 굴리기시 다음셀로 올라갈수 있는 높이 -->
+	<option name='knockback-roll-upper-height' value='8'/>
+	<!-- [OPT] 넉백 굴리기시 다음셀로 내려갈수 있는 높이 -->
+	<option name='knockback-roll-lower-height' value='30'/>
+	<!-- [OPT] 넉백 던지기시 현재 위치에서 최종적으로 올라갈수 있는 높이 -->
+	<option name='knockback-throw-upper-height' value='20'/>
+	<!-- [OPT] 공중에 있을때 넉백을 적용할 바닥과의 높이를 설정(해당 값보다 작으면 넉백 적용, 단위는 su. 0이면 기존 루틴을 사용) -->
+	<option name='apply-knockback-height' value='28'/>
+
+	<!-- ==== SkillFormula ==== -->
+	<!-- [OPT] 회피 점감 상수(0.01 단위) -->
+	<option name='skill-formula-dodge-constant' value='95'/>
+	<!-- [OPT] 치명타 점감 상수(0.01 단위) -->
+	<option name='skill-formula-critical-constant' value='97'/>
+	<!-- [OPT] 방어 점감 상수(0.01 단위) -->
+	<option name='skill-formula-defend-constant' value='95'/>
+	<!-- [OPT] 막기 점감 상수(0.01 단위) -->
+	<option name='skill-formula-parry-constant' value='97'/>
+	<!-- [OPT] 완전막기 상수(1 단위) -->
+	<option name='skill-formula-perfect-parry-constant' value='3'/>
+	<!-- [OPT] 반격 상수(1 단위) -->
+	<option name='skill-formula-counter-constant' value='3'/>
+	<!-- [OPT] 명중 상수(0.01 단위) -->
+	<option name='skill-formula-hit-constant' value='96'/>
+	<!-- [OPT] 이상상태 피해 점감 상수(0.01 단위) -->
+	<option name='skill-formula-abnormal-attack-constant' value='97'/>
+	<!-- [OPT] 최소 이상상태 피해율, 1000(100) -->
+	<option name='skill-formula-abnormal-attack-rate-min' value='1000'/>
+	<!-- [OPT] 이상상태 방어 점감 상수(0.01 단위) -->
+	<option name='skill-formula-abnormal-defend-constant' value='80'/>
+	<!-- [OPT] 위협력 점감 상수(0.01 단위) -->
+	<option name='skill-formula-hate-power-constant' value='80'/>
+	<!-- [OPT] 크리티컬이 발생했을때의 최소 치명타 피해율, 1250(125) -->
+	<option name='skill-formula-critical-damage-rate-min' value='1250'/>
+	<!-- [OPT] 속성 점감 상수(0.01 단위) -->
+	<option name='skill-formula-attribute-constant' value='97'/>
+	<!-- [OPT] 최소 속성 피해율, 1000(100) -->
+	<option name='skill-formula-attribute-damage-rate-min' value='1000'/>
+
+	<!-- ==== Log ==== -->
+	<!-- [OPT] Skill Formula Log를 출력할지 여부. (0이면 출력 안함, 1이면 출력) -->
+	<option name='print-skill-formula-log' value='0'/>
+	<!-- [OPT] Skill Log를 출력할지 여부. (0이면 출력 안함, 1이면 출력) -->
+	<option name='print-skill-log' value='0'/>
+	<!-- [OPT] Effect Log를 출력할지 여부. (0이면 출력 안함, 1이면 출력) -->
+	<option name='print-effect-log' value='0'/>
+	<!-- [OPT] Performace Log를 남기는 주기. 60sec. -->
+	<option name='perf-log-interval' value='60'/>
+
+	<!-- ==== Quest ==== -->
+	<!-- [OPT] 퀘스트 pc-social-case를 진행 할 수 있는 최대 거리(su). default는 125 su(1000cm). -->
+	<option name='quest-pc-social-distance' value='125'/>
+	<!-- [OPT] 일일 퀘스트 완료 초기화 시각. 0 ~ 23시 사이. -->
+	<option name='quest-daily-reset-time' value='6'/>
+	<!-- [OPT] 주간 퀘스트 완료 초기화 시각. 0 ~ 23시 사이. -->
+	<option name='quest-weekly-reset-time' value='6'/>
+	<!-- [OPT] 주간 퀘스트 완료 초기화 요일. 0:일, 1:월, 2:화, 3:수, 4:목, 5:금, 6:토. default는 3(수요일). -->
+	<option name='quest-weekly-reset-day-of-week' value='3'/>
+	<!-- [OPT] 월간 퀘스트 완료 초기화 시각. 0 ~ 23시 사이. -->
+	<option name='quest-monthly-reset-time' value='6'/>
+	<!-- [OPT] 일일 던전 퀘스트 수락 초기화 시각. 0 ~ 23시 사이. -->
+	<option name='dungeon-daily-reset-time' value='6'/>
+	<!-- [OPT] 주간 던전 퀘스트 수락 초기화 시각. 0 ~ 23시 사이. -->
+	<option name='dungeon-weekly-reset-time' value='6'/>
+	<!-- [OPT] 퀘스트 요일 조건에서 요일 갱신 시각. 0 ~ 23시 사이. -->
+	<option name='quest-day-of-week-reset-time' value='6'/>
+	<!-- [OPT] 퀘스트 faction-killed-count 케이스 진행 후 퀘스트 완료 시 faction-killed-count 초기화 여부. -->
+	<option name='quest-faction-killed-count-reset-by-complete' value='yes'/>
+	<!-- [OPT] 퀘스트 faction-killed-count 케이스 Quest Data Id min -->
+	<option name='quest-faction-killed-count-quest-id-min' value='25010'/>
+	<!-- [OPT] 퀘스트 faction-killed-count 케이스 Quest Data Id max -->
+	<option name='quest-faction-killed-count-quest-id-max' value='25015'/>
+	<!-- [OPT] 던전 입장 시 파티의 던전 진행도와 입장하는 pc의 던전 진행도가 다를 경우 입장 불가시킬지 여부. 귀속 던전만 적용됨. -->
+	<option name='dungeon-step-equal-check-enable' value='no'/>
+	<!-- [OPT] 퀘스트 attraction category의 자동 수락/포기 기능 적용 여부. -->
+	<option name='quest-attraction-enable' value='yes'/>
+	<!-- [OPT] 퀘스트 item loss renewal 적용 여부. -->
+	<option name='quest-item-loss-renewal-enable' value='yes'/>
+
+	<!-- ==== Guild ==== -->
+	<!-- [OPT] 문파 최대 레벨 -->
+	<option name='max-guild-level' value='15'/>
+	<!-- [OPT] 문파원 초대시 기다리는 시간, 단위 msec -->
+	<option name='invite-guild-member-limit-duration' value='20000'/>
+	<!-- [OPT] 문파 축지 사용을 위한 최소 문파 레벨 -->
+	<option name='min-guild-level-for-warp' value='8'/>
+	<!-- [OPT] 오픈 문파 축지 사용을 위한 최소 문파 레벨 -->
+	<option name='min-open-guild-level-for-warp' value='1'/>
+	<!-- [OPT] 문파 축지 비용 -->
+	<option name='warp-to-guild-member-money-cost' value='0'/>
+	<!-- [OPT] 문파 축지 비용 아이템(item id를 입력, grocery만 가능) -->
+	<option name='warp-to-guild-member-consume-item' value='810603'/>
+	<!-- [OPT] 문파 축지 비용 아이템 갯수(stack count) -->
+	<option name='warp-to-guild-member-consume-item-count' value='2'/>
+	<!-- [OPT] 문파 축지 액션의 action duration, 단위 msec -->
+	<option name='warp-to-guild-member-duration' value='10000'/>
+	<!-- [OPT] 문파 소집 사용을 위한 최소 문파 레벨 -->
+	<option name='min-guild-level-for-call' value='11'/>
+	<!-- [OPT] 오픈 문파 소집 사용을 위한 최소 문파 레벨 -->
+	<option name='min-open-guild-level-for-call' value='1'/>
+	<!-- [OPT] 문파 소집 비용 -->
+	<option name='call-guild-member-money-cost' value='0'/>
+	<!-- [OPT] 문파 소집 비용 아이템 (item id를 입력, grocery만 가능) -->
+	<option name='call-guild-member-consume-item' value='810603'/>
+	<!-- [OPT] 문파 소집 비용 아이템 갯수(stack count) -->
+	<option name='call-guild-member-consume-item-count' value='30'/>
+	<!-- [OPT] 문파 소집 액션 시간, 단위 msec -->
+	<option name='call-guild-member-duration' value='10000'/>
+	<!-- [OPT] 등록된 문파 소집 장소의 유효 시간, 단위 sec -->
+	<option name='guild-meeting-place-reset-duration' value='7200'/>
+	<!-- [OPT] 문파 소집 장소로 이동하는 이동 액션의 action duration -->
+	<option name='warp-to-guild-meeting-place-duration' value='1000'/>
+	<!-- [OPT] 문파복 커스터마이즈 동시 제작 최대 개수(변경시 서버팀과 논의) -->
+	<option name='contract-guild-uniform-max-count' value='1'/>
+	<!-- [OPT] 문파복 커스터마이즈 제작 소요 시간, 단위 sec, 기본 6시간 -->
+	<option name='guild-uniform-make-duration' value='259200'/>
+	<!-- [OPT] 최승현 / 이지혜 / 1 / 문파복 커스터마이즈 제작 완료시 등록 가능한 최대 개수, 기본 1개 -->
+	<option name='guild-uniform-registration-max-count' value='4'/>
+	<!-- [OPT] 최승현 / 이지혜 / 1 / 문파복 커스터마이즈 제작 완료시 등록 가능한 기본 개수, 기본 1개 -->
+	<option name='guild-uniform-registration-default-count' value='1'/>
+	<!-- [OPT] 커스텀 문파복 이름 허용가능 최소 글자수 -->
+	<option name='guild-uniform-allow-name-len-min' value='4'/>
+	<!-- [OPT] 커스텀 문파복 이름 허용가능 최대 글자수 -->
+	<option name='guild-uniform-allow-name-len-max' value='10'/>
+	<!-- [OPT] 커스텀 문파복 이름 허용가능 공백수 -->
+	<option name='guild-uniform-allow-name-space-amount' value='2'/>
+	<!-- [OPT] yes로 설정하면 커스텀 문파복 이름에 숫자 추가 가능 -->
+	<option name='guild-uniform-enable-numeric-for-name' value='no'/>
+	<!-- [OPT] yes로 설정하면 커스텀 문파복 이름을 첫글자는 대문자, 나머지는 소문자로 강제함 -->
+	<option name='guild-uniform-force-sentence-case-for-name' value='no'/>
+	<!-- [OPT] yes로 설정하면 커스텀 문파복 이름에 언어혼용 가능 -->
+	<option name='guild-uniform-enable-multilingual-for-name' value='no'/>
+	<!-- [OPT] 커스텀 문파복 이름 사용 불가 문자열 -->
+	<option name='guild-uniform-forbidden-characters-for-name' value=''/>
+	<!-- [OPT] 최승현 / 이지혜 / 28800 / 문파복장 변경시 적용될 COOL TIME 설정. Client에서 문파복 데이터 refresh 하는 시간보다 길게 설정하길 권장한다. 기본 8시간으로 28800(sec) 로 설정된다. 단위는 sec 이다. -->
+	<option name='guild-uniform-update-limit-duration' value='28800'/>
+	<!-- [OPT] yes로 설정하면, pc의 move에 대한 모든 정보를 로그에 저장합니다. 디버깅 용도이며 디버깅 이외에는 no로 설정하세요. -->
+	<option name='dump-pc-move' value='no'/>
+	<!-- [OPT] yes로 설정한 경우 data validation에 실패하면 서버가 실행되지 않습니다. -->
+	<option name='data-validation-crash' value='no'/>
+	<!-- [OPT] summon-combat-move의 경우 false인 경우 warp로 True인 경우 일반 이동 룰을 따르도록 한다. -->
+	<option name='summon-combat-move-enable' value='no'/>
+
+	<!-- ==== Zone ==== -->
+	<!-- [OPT] 포화란 클래식 존 번호 설정, 해당 존번호로 설정하면 아래의 두 값에 따라 Zone의 recommend-count, pc-max를 설정할수 있다. -->
+	<option name='modify-zone-pc-count-dest-geozone' value='4725'/>
+	<!-- [OPT] 해무진 클래식 존 번호 설정, 해당 존번호로 설정하면 아래의 두 값에 따라 Zone의 recommend-count, pc-max를 설정할수 있다. -->
+	<option name='modify-zone-pc-count-dest-geozone-2' value='4727'/>
+	<!-- [OPT] 포화란 클래식 존 권장 인원 설정 -->
+	<option name='modify-zone-pc-count-recommend-count' value='24'/>
+	<!-- [OPT] 포화란 클랙식 존의 pc max를 결정할 배율값, recommend-count * 해당값 / 10으로 pc-max를 계산한다.. -->
+	<option name='modify-zone-pc-count-multiplication-value' value='15'/>
+	<!-- [OPT] 필드전장(faction-battle-field-zone) 관련 코드 동작여부. -->
+	<option name='faction-battle-field-zone-enable' value='yes'/>
+	<!-- [OPT]  grade 고객 접속 시 시장 거래 카운트 보너스 혜택 적용 여부 -->
+	<option name='grade-market-bonus-enable' value='yes'/>
+	<!-- [OPT] 아이템으로 채팅 메시지 전송하는 기능 적용 여부. -->
+	<option name='text-messaging-by-item-enable' value='yes'/>
+	<!-- [OPT] 아이템으로 채팅 메시지 전송하는 기능 사용을 위한 PC의 최소 레벨. -->
+	<option name='min-level-for-text-messaging-by-item' value='16'/>
+	<!-- [OPT] 모바일로 접속했을 때 로그인 할 GeoZone Id. 서버가 비정상 종료했을 때, 모바일 클라이언트로 접속했던 pc가 해당 존의 기본 PcSpawn위치로 이동될 수 있다. -->
+	<option name='mobile-geozone' value='2000'/>
+
+	<!-- ==== Raid ==== -->
+	<!-- [OPT] 김홍재/ 주영찬/ 이유진 raid on/off -->
+	<option name='raid-enable' value='yes'/>
+	<!-- [OPT] 김홍재/ 주영찬/ 이유진 raid dungeon 초기화 요일. 0(sun)~6(sat) -->
+	<option name='raid-dungeon-reset-day-of-week' value='3'/>
+	<!-- [OPT] 김홍재/ 주영찬/ 이유진 raid dungeon 초기화 시간 0 ~ 23 default 6 -->
+	<option name='raid-dungeon-reset-time' value='6'/>
+	<!-- [OPT] 김홍재/ 주영찬/ 이유진 하나의 레이드던전에 귀속될 수 있는 최대 PC수, 1~50 -->
+	<option name='raid-dungeon-max-bound-pc-count' value='50'/>
+	<!-- [OPT] 김홍재/ 박솔이/ 이유진 raid dungeon 귀속 보스(1보스)에 전투 시작 후 이탈 허용수 제한 사용 여부 -->
+	<option name='raid-dungeon-use-max-leave-count-after-combat' value='yes'/>
+
+	<!-- ==== Vitality ==== -->
+	<!-- [OPT] [활력], on/off. -->
+	<option name='vitality-enable' value='no'/>
+	<!-- [OPT] [활력], 일반 활력 수치를 내일 N배 활력 수치로 저장할 때 전환 비율. (단위:) -->
+	<option name='vitality-save-percent' value='50'/>
+	<!-- [OPT] [활력], N배 활력을 소모할때 획득하는 경험치 비율. (단위:) -->
+	<option name='vitality-exp-boost-percent' value='200'/>
+	<!-- [OPT] [활력], 일반 활력 충전 시간 기본 값. (단위:hour. 0~23) -->
+	<option name='vitality-recharge-time' value='6'/>
+	<!-- [OPT] [활력], 일반 활력 최대치 대비 내일 N배 활력에 누적 가능한 최대 비율. (단위:) -->
+	<option name='vitality2-max-percent' value='100'/>
+	<!-- [OPT] [활력], 일반 활력이 N이하일 경우에 특정아이템 사용 가능 (단위:). 담당자:정민기(서버팀), 이채선(겨울팀), 노융철(중국개발팀) -->
+	<option name='vitality-use-grocery-percent' value='30'/>
+
+	<!-- ==== Market ==== -->
+	<!-- [OPT] [시장] 시장 등록 시 추가 수수료율에 적용되는 시간 별 수수료율 (입력 형식: '6:수수료율;12:수수료율;24:수수료율;48;수수료율', 수수료율 단위: 퍼센트) -->
+	<option name='market-register-time-tax-extra' value='6:100;12:100;24:100;48:100'/>
+
+	<!-- ==== preserve arena session ==== -->
+	<!-- [OPT] G.A. [아레나 세션 유지] 전체 시간(GameD=DisconnectedArenaSessionInfo 유지시간, ArenaD=AST+ARAT). default=600sec -->
+	<option name='preserve-session-total-expire-sec' value='600'/>
+	<!-- [OPT] A. [아레나 세션 유지] ArenaD의 SessionTimer 유지시간. AST. default=360sec -->
+	<option name='preserve-session-arena-expire-sec' value='420'/>
+	<!-- [OPT] G. [아레나 세션 유지] 유저의 아레나 복귀 선택을 기다리는 최대 시간. default=120sec. 0이면 남은 시간 전부 -->
+	<option name='preserve-session-wait-select-sec' value='120'/>
+	<!-- [OPT] G.A. [아레나 세션 유지] 통합던전에서 기능 사용 여부. default=no -->
+	<option name='preserve-session-in-arena-dungeon-enable' value='yes'/>
+	<!-- [OPT] G.A. [아레나 세션 유지] 파티전장 일반전에서 기능 사용 여부. default=no -->
+	<option name='preserve-session-in-arena-party-battle-field-zone-normal-detail-enable' value='no'/>
+	<!-- [OPT] G.A. [아레나 세션 유지] 파티전장 길드전에서 기능 사용 여부. default=no -->
+	<option name='preserve-session-in-arena-party-battle-field-zone-guild-detail-enable' value='yes'/>
+	<!-- [OPT] G.A. [아레나 세션 유지] 파티전장 연습전에서 기능 사용 여부. default=no -->
+	<option name='preserve-session-in-arena-party-battle-field-zone-unrated-detail-enable' value='yes'/>
+
+	<!-- ==== PvP 탈주 패널티. 서버:배재호, 기획:박상현 ==== -->
+	<!-- [OPT] 탈주 패널티 적용 여부. default=no -->
+	<option name='contents-escape-penalty-enable' value='yes'/>
+
+	<!-- ==== PvP 전장 보상 종합 개선안. 서버:배재호, 기획:류지원 ==== -->
+	<!-- [OPT] PvP 전장 보상 종합 개선안 적용 여부. default=no -->
+	<option name='pvp-reward-renewal-enable' value='yes'/>
+	<!-- [OPT] PvP 전장 보상 종합 개선안 최대 기본 보상 포인트(용과). default=500 -->
+	<option name='pvp-reward-renewal-max-basepoint' value='500'/>
+
+	<!-- ==== bot scoring system. 흑룡의 낙인. 서버:김도훈, 기획:김흠민 ==== -->
+	<!-- [OPT] G.A. [BotScoringSystem] bot 점수를 누적하는 기능에 대한 기본 설정. default: no -->
+	<option name='bot-scoring-system-enable' value='yes'/>
+	<!-- [OPT] G.A. [BotScoringSystem] bot 점수에 의해서 bot으로 간주된 경우 bot-level 에 따른 제약사항을 적용할지 여부. default: no -->
+	<option name='bot-scoring-system-restriction-enable' value='yes'/>
+
+	<!-- ==== Tendency Field. 심플퀘스트/경향퀘스트/천상분지. 서버:김도훈, 기획:이유진 ==== -->
+	<!-- [OPT] G. [TendencyField] Tendency Field 기본 설정. yes일 경우 simple-quest가 가능하다. default: no -->
+	<option name='tendency-field-enable' value='yes'/>
+	<!-- [OPT] G. [TendencyField] Tendency 발현, Tendency Quest 기능 사용여부. tendency-field-enable 에 yes일 경우에만 유효. default: no -->
+	<option name='tendency-quest-enable' value='yes'/>
+	<!-- [OPT] G. [TendencyField] Tendency Field main zone(persistent) 중 경향이 적용되는 채널의 최대값. default=10 -->
+	<option name='tendency-field-apply-max-channel' value='40'/>
+	<!-- [OPT] G. [TendencyField] 누적되는 Tendency Score 최대값. default=1,000,000 -->
+	<option name='tendency-score-max' value='1000000'/>
+
+	<!-- ==== F2P ==== -->
+	<!-- [OPT] G. [F2P] 무료 신석 유효기간. default : 63,072,000s (365*2일) -->
+	<option name='game-cash-duration-time-sec' value='63072000'/>
+
+	<!-- ==== AAS ==== -->
+	<!-- [OPT] [AAS] 피로도 시스템에서 피로도 상태에서 예외적으로 진행시킬 퀘스트 ID(50레벨 점핑 캐릭터 시작 에픽 퀘스트). 사용하지 않을 경우 0으로 설정. -->
+	<option name='aas-except-quest-id1' value='1670'/>
+	<!-- [OPT] [AAS] 피로도 시스템에서 피로도 상태에서 예외적으로 진행시킬 퀘스트 ID(50레벨 점핑 캐릭터 시작 에픽 퀘스트). 사용하지 않을 경우 0으로 설정. -->
+	<option name='aas-except-quest-id2' value='1669'/>
+
+</config>
