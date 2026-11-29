@@ -63,6 +63,31 @@ RSA+Blowfish self-test PASS
   PyCryptodome/Python big integers and checks that the recovered 64-byte key
   equals `00 01 02 ... 3f`, then round-trips an 8-byte Blowfish block.
 
+## Encrypted frame layout — derived by oracle spy
+
+`analysis/oracle_frame.cpp` maps the unpacked image as a DLL
+(`analysis/make_oracle_dll.py`) and supplies fake crypt/send vtables to the
+**original** encryption function `FUN_7ff78b5f24d0` (RVA `0x5324d0`). Output:
+
+```
+base 00007FFAFA2D0000
+calling original encrypt/send path
+ENCRYPT len=8 data=0200090004000102
+SEND outlen=4002 size=10 mode=... buf=00000a00020009000400
+```
+
+This proves:
+
+* the cipher encrypts the **fields** (command + body) in place at buffer+0x22;
+* the length given to the cipher is `size - 2` (8 for a 10-byte packet);
+* the send manager receives a pointer 2 bytes before the size word
+  (`buffer+0x1e`) — the wire frame is `[u16 enc-code][u16 size][encrypted fields]`;
+* the cipher's out-parameter byte (`mode`) is passed as the 5th send argument.
+
+The same harness technique can now call any of the 14,669 recovered functions
+directly by RVA, so the remaining ack plaintext can be recovered without a
+real client capture.
+
 ## Remaining wire gap
 
 `FUN_7ff78b5f24d0` encrypts every outgoing packet buffer and logs
