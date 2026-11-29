@@ -163,12 +163,32 @@ private:
                 Blowfish* bf = new Blowfish();
                 bf->SetKey(key, 64);
                 ciphers_[session] = bf;
+                SendHelloAck(session, bf, key);
             }
         }
         return true;
     }
 
-public:
+    // Reply layout recovered from the original: ComposeFormatV("hb") -> [u16 9][u16 64][key[64]],
+    // prefixed by cmd 2, Blowfish-ECB padded to 8, and the size word encoded by
+    // FUN_7ff78b606640 as ((len >> 2) & 0xfff) | (enc-code 5 << 12).
+    void SendHelloAck(blood::Session* session, Blowfish* bf, const unsigned char* key) {
+        unsigned char plain[72] = {};
+        plain[0] = 2; plain[1] = 0;                 // cmd 2 = hello success ack
+        plain[2] = 9; plain[3] = 0;                 // crypto code
+        plain[4] = 64; plain[5] = 0;                // key block length
+        std::memcpy(plain + 6, key, 64);
+        unsigned char wire[2 + sizeof(plain)];
+        u16 sizeWord = (u16)(((sizeof(plain) >> 2) & 0xfff) | (5u << 12));
+        wire[0] = (u8)(sizeWord & 0xff);
+        wire[1] = (u8)(sizeWord >> 8);
+        std::memcpy(wire + 2, plain, sizeof(plain));
+        for (size_t i = 2; i < sizeof(wire); i += 8)
+            bf->Encrypt(wire + i);
+        SOCKET s = session->Socket();
+        if (s != INVALID_SOCKET)
+            ::send(s, (const char*)wire, (int)sizeof(wire), 0);
+    }
 
 private:
     int portId_;
@@ -364,6 +384,26 @@ void PrintFullVersion() { gamed::PrintFullVersion(); }
 } // namespace blood
 
 int wmain(int argc, wchar_t** argv) {
+    if (argc > 2 && wcscmp(argv[1], L"--bf-decrypt") == 0) {
+        std::wstring hex(argv[2]);
+        unsigned char key[64]; for (int i = 0; i < 64; ++i) key[i] = (unsigned char)i;
+        gamed::Blowfish bf; bf.SetKey(key, 64);
+        auto nib = [](wchar_t c) -> int {
+            return c >= L'0' && c <= L'9' ? c - L'0' :
+                   (c >= L'a' && c <= L'f' ? c - L'a' + 10 : c - L'A' + 10);
+        };
+        std::vector<unsigned char> data;
+        for (size_t i = 0; i + 1 < hex.size(); i += 2)
+            data.push_back((unsigned char)((nib(hex[i]) << 4) | nib(hex[i + 1])));
+        for (size_t i = 2; i + 8 <= data.size(); i += 8) {
+            unsigned char b[8];
+            std::memcpy(b, data.data() + i, 8);
+            bf.Decrypt(b);
+            for (int j = 0; j < 8; ++j) printf("%02x", b[j]);
+        }
+        printf("\n");
+        return 0;
+    }
     if (argc > 1 && wcscmp(argv[1], L"--crypt-test") == 0) {
         std::string r = gamed::CryptoSelfTest();
         wprintf(L"%S\n", r.c_str());

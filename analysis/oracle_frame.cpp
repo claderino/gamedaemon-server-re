@@ -15,12 +15,15 @@ static LONG WINAPI OnCrash(EXCEPTION_POINTERS* ep) {
 }
 
 // vtable slot 8 of HandshakePacketCrypt: (obj, data, int* len, out)
-static int __fastcall EncryptSpy(void*, unsigned char* data, int* len, void*) {
+static int __fastcall EncryptSpy(void*, unsigned char* data, int* len, void* outMode) {
     printf("ENCRYPT len=%d data=", *len);
     for (int i = 0; i < *len; ++i) printf("%02x", data[i]);
     printf("\n");
     fflush(stdout);
-    return 1;
+    // Simulate a successful cipher that pads to 8 and returns enc-code 0x41.
+    *len = (*len + 7) & ~7;
+    *(unsigned char*)outMode = 0x41;
+    return 0;
 }
 // vtable slot 0x20 of the send manager: (obj, buffer, unsigned* outlen, unsigned size, unsigned mode)
 static int __fastcall SendSpy(void*, unsigned char* buf, unsigned* outlen, unsigned size, unsigned mode) {

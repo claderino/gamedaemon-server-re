@@ -116,6 +116,23 @@ encrypt/decrypt round-trips. `HandleGameHello` now derives the session Blowfish
 key from a 128-byte RSA auth field. `GameDaemon.exe --version` remains
 byte-identical (SHA256 `78C28CAF…D59A`).
 
+## 7. Byte-exact encrypted ack (this pass)
+
+The reconstruction now sends the hello ack using the fully recovered layout.
+Proof with a synthetic RSA client key `00..3f`:
+
+```
+python tests/probe_rsa_hello.py 34100
+   pub=7 reply=74 125058e8ee22dc056aa69da2...ef8a93ecf123085d
+GameDaemon.exe --bf-decrypt <reply>
+   020009004000000102030405...3d3e3f0000
+```
+
+Size word `0x5012` decodes to enc-code 5, payload 72 bytes, matching the
+original's `FUN_7ff78b606640` encoding. Decrypted plaintext is exactly the
+original composer's `"hb"` output prefixed with cmd 2. RSA private key recovery
+and Blowfish are independently verified by `--crypt-test`.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic
