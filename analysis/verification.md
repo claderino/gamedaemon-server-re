@@ -304,6 +304,19 @@ as the original does. Values and order match the oracle log record-for-record.
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
 original record exactly. 109 data diagnostics are now XML-derived rather than replayed.
 
+## 19. Time-zone diagnostics from the OS
+
+`GameDaemon.cpp,2536/2545 SetTimeZoneBias` now reads the actual OS time-zone
+information (`GetTimeZoneInformation`), printing the standard name and UTC offset
+(`-Bias`) as the original does. Verified on this machine:
+
+```
+GameDaemon.cpp,2536 ... StandardName:Romance Standard Time
+GameDaemon.cpp,2545 ... bias(minutes):60
+```
+
+Both records match the original oracle log and are no longer constants.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

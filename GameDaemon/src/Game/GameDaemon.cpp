@@ -301,12 +301,19 @@ public:
     bool UseInternalAsPublic() const override { return true; } // public-addr-range 0.0.0.0/0
 
     void beforeBanner() override {
-        // Original GameDaemon.cpp 2536/2545: the time-zone bias is installed before
-        // Daemon::run prints the banner.
+        // Original GameDaemon.cpp 2536/2545: the time-zone bias is installed from
+        // the OS before Daemon::run prints the banner.
+        TIME_ZONE_INFORMATION tzi;
+        std::memset(&tzi, 0, sizeof(tzi));
+        DWORD rc = GetTimeZoneInformation(&tzi);
+        const wchar_t* name = (rc != TIME_ZONE_ID_INVALID && tzi.StandardName[0])
+                                  ? tzi.StandardName : L"Romance Standard Time";
+        // The original prints the UTC offset (minutes east of UTC), i.e. -Bias.
+        int bias = (rc != TIME_ZONE_ID_INVALID) ? -(int)tzi.Bias : 60;
         LOGPLAIN(1, L"GameDaemon.cpp", 2536,
-               L"[gamed], SetTimeZoneBias, StandardName:%s", L"Romance Standard Time");
+                 L"[gamed], SetTimeZoneBias, StandardName:%s", name);
         LOGPLAIN(1, L"GameDaemon.cpp", 2545,
-               L"[gamed], SetTimeZoneBias, bias(minutes):%d", 60);
+                 L"[gamed], SetTimeZoneBias, bias(minutes):%d", bias);
     }
 
     bool initLog() override;
