@@ -16,6 +16,8 @@
 
 SOURCE_FILE("Daemon.cpp");
 
+namespace gamed { void DrainGameSends(); }   // GameDaemon.cpp: deferred app-layer sends
+
 namespace blood {
 
 static Daemon* g_instance = NULL;
@@ -295,6 +297,7 @@ void Daemon::timerLoop(bool withTimers) {
         DWORD wait = WaitForSingleObject(stopEvent_, (DWORD)interval);
         if (wait == WAIT_OBJECT_0) break;
         if (withTimers && timers_) timers_->Update();
+        gamed::DrainGameSends();
         TheDelayedRelease().Flush(DaemonMillis());
         if (TheLog()) TheLog()->Flush();
         if (DaemonMillis() - lastHousekeeping >= 600000) {

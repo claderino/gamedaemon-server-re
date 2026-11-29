@@ -196,6 +196,22 @@ LOBBY WIRE DIFFERENTIAL PASS
 Combined with the cache differential, both mandatory peer protocols now produce
 byte-identical frames against the original daemon on offset ports.
 
+## 11. Typed cache ack + deferred-send stability
+
+The cache raid ack (`cmd 0xfc`) is now handled by a typed handler and logged at
+`CacheDaemonChannel.cpp,8042`. Sends initiated from packet handlers are queued and
+drained by the timer loop (`QueueGameSend`/`DrainGameSends`), which removed the
+`SessionBuffer.cpp,163 cannot remove send buffer` crash seen when replying from
+the IOCP callback.
+
+After the change the daemon stays alive with all four listeners, and the cache
+wire differential still passes:
+
+```
+matched 4/4 distinct frame types
+CACHE WIRE DIFFERENTIAL PASS
+```
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

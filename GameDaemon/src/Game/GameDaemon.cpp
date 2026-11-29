@@ -18,6 +18,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -54,6 +56,23 @@ static std::string WideToNarrow(const std::wstring& w) {
     return s;
 }
 
+// Sends initiated from a packet handler must not run inside the IOCP completion callback
+// (the original defers them through its packet pump). Queue them and drain from the timer loop.
+static std::mutex g_sendMutex;
+static std::vector<std::function<void()>> g_pendingSends;
+void QueueGameSend(std::function<void()> fn) {
+    std::lock_guard<std::mutex> lock(g_sendMutex);
+    g_pendingSends.push_back(std::move(fn));
+}
+void DrainGameSends() {
+    std::vector<std::function<void()>> batch;
+    {
+        std::lock_guard<std::mutex> lock(g_sendMutex);
+        batch.swap(g_pendingSends);
+    }
+    for (auto& fn : batch) fn();
+}
+
 // ---------------------------------------------------------------------------------------------
 // Channel manager: shared by every port. The original has one class per peer; the reconstruction
 // logs the same accept/connect/close records and acknowledges the hello of a connected peer.
@@ -87,7 +106,9 @@ public:
                                     (unsigned)cacheIp_, (int)cachePort_, L"garena");
             if (!raidSent_) {
                 raidSent_ = true;
-                blood::Session::SendFmt(session, "h", 251);
+                QueueGameSend([session]() {
+                    blood::Session::SendFmt(session, "h", 251);
+                });
             }
         } else if (portId_ == 2) {
             LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 65,
@@ -98,9 +119,6 @@ public:
                 lobbyHelloSent_ = true;
                 blood::Session::SendFmt(session, "hhhhh", 1, 7801, 7801, 62,
                                         (int)lobbyPort_);
-                // Follow-up register-world request captured from the original:
-                // 08000400791e791e (cmd 4, cluster 7801, wid 7801).
-                blood::Session::SendFmt(session, "hhh", 4, 7801, 7801);
             }
         } else if (portId_ == 15) {
             LOGPLAIN(1, L"GameArenaChannel.cpp", 6007,
@@ -121,6 +139,15 @@ public:
 
     bool PacketHandler(blood::Session* session, blood::Packet* packet) override {
         u16 cmd = blood::Packet_GetCommand(packet);
+        if (portId_ == 2 && cmd == 2) {
+            LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 324,
+                     L"[lobbydaemonch], recv hello ok, sessionId:0x%I64X, wid:%d",
+                     (u64)session->id, 7801);
+            QueueGameSend([session]() {
+                blood::Session::SendFmt(session, "hhh", 4, 7801, 7801);
+            });
+            return true;
+        }
         if (portId_ == 4 && cmd == 0xfc) {
             LOGPLAIN(1, L"CacheDaemonChannel.cpp", 8042,
                      L"[cachedchannel], HandleCacheGame_LoadRaidDungeonListOk");

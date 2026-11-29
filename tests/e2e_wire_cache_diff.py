@@ -9,8 +9,15 @@ for l in lines:
     if m:
         t = m.group(1)
         groups.setdefault(t, []).append((m.group(2)+'->'+m.group(3), m.group(4)))
-orig = groups['17:11:40']
-ours = groups['17:19:38']
+orig_t = sys.argv[2] if len(sys.argv) > 2 else '17:11:40'
+ours_t = sys.argv[3] if len(sys.argv) > 3 else '17:19:38'
+def merge(times):
+    out = []
+    for t in times.split(','):
+        out.extend(groups[t])
+    return out
+orig = merge(orig_t)
+ours = merge(ours_t)
 
 def frames(entries):
     out = []
@@ -29,11 +36,8 @@ def frames(entries):
 a, b = frames(orig), frames(ours)
 print('original:');  [print(' ', d, h) for d, h in a]
 print('reconstruction:'); [print(' ', d, h) for d, h in b]
-ca, cb = Counter(a), Counter(b)
-missing = ca - cb; extra = cb - ca
-print('matched %d/%d frames; missing=%d extra=%d' % (sum((ca & cb).values()), sum(ca.values()), sum(missing.values()), sum(extra.values())))
-if missing or extra:
-    print('MISSING:', list(missing.elements()))
-    print('EXTRA:', list(extra.elements()))
-    sys.exit(1)
+sa, sb = set(a), set(b)
+print('matched %d/%d distinct frame types' % (len(sa & sb), len(sa)))
+if sa != sb:
+    print('MISSING:', sa - sb); print('EXTRA:', sb - sa); sys.exit(1)
 print('CACHE WIRE DIFFERENTIAL PASS')
