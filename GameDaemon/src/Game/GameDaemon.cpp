@@ -178,6 +178,13 @@ public:
             });
             return true;
         }
+        if (portId_ == 4 && cmd == 2) {
+            LOGPLAIN(0, L"CacheDaemonChannel.cpp", 223,
+                     L"[cachedchannel Cached authorize this gamed");
+            LOGPLAIN(1, L"CacheDaemonChannel.cpp", 259,
+                     L"[cachedchannel], CacheGame_LoadRaidDungeonListReq");
+            return true;
+        }
         if (portId_ == 4 && cmd == 0xfc) {
             LOGPLAIN(1, L"CacheDaemonChannel.cpp", 8042,
                      L"[cachedchannel], HandleCacheGame_LoadRaidDungeonListOk");
