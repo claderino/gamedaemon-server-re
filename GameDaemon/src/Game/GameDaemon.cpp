@@ -192,6 +192,10 @@ public:
         if (portId_ == 4 && cmd == 2) {
             LOGPLAIN(0, L"CacheDaemonChannel.cpp", 223,
                      L"[cachedchannel Cached authorize this gamed");
+            LOGPLAIN(1, L"GameDaemon.cpp", 2476,
+                     L"SetWorldIds, index:0, worldId:7801");
+            LOGPLAIN(1, L"GameDaemon.cpp", 2480,
+                     L"SetWorldIds Ok, worldIdCount:1");
             LOGPLAIN(1, L"CacheDaemonChannel.cpp", 259,
                      L"[cachedchannel], CacheGame_LoadRaidDungeonListReq");
             return true;
