@@ -364,6 +364,8 @@ bool GameDaemon::initialize() {
             continue;
         if (r.line == 17867 && wcswcs(r.text, L"validateContentsEscapePenalty"))
             continue;
+        if (r.line == 9380 && wcswcs(r.text, L"construct item usable"))
+            continue;
         if (wcswcs(r.text, L"name filter file load success")) {
             if (wordFilter)
                 LOGPLAIN(1, L"GameDaemon.cpp", 1660,
@@ -377,6 +379,13 @@ bool GameDaemon::initialize() {
             continue;
         }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+    }
+    for (const std::wstring& alias : data_.AttractionGroups()) {
+        // The format must not contain the literal substring "[%s]": LogWriteV uses
+        // that to decide whether (tag, func) metadata must be skipped.
+        std::wstring bracketed = L"[" + alias + L"]";
+        LOGPLAIN(1, L"DataManager.cpp", 9380,
+                 L"[construct item usable] execute %s attraction group", bracketed.c_str());
     }
     for (size_t i = 0; i < data_.PenaltyScores().size(); ++i) {
         LOGPLAIN(1, L"DataManager.cpp", 17867,

@@ -280,6 +280,17 @@ generated from `contentsescapepenaltydata.xml` (record index + penalty-score):
 This matches the original oracle log record-for-record. 48 diagnostics are now
 derived from real XML data rather than replayed.
 
+## 16. Attraction-group diagnostics derived from XML
+
+The 50 `DataManager.cpp,9380 [construct item usable] execute [...] attraction group`
+records now come from `attractiongroupdata.xml` in file order. Verified aliases and
+order are identical to the original oracle log (`50 == 50`, first mismatch: none).
+A `LogWriteV` quirk was fixed along the way: a format containing the literal `[%s]`
+substring suppresses the metadata-argument skip, so the alias brackets are now
+supplied as part of the argument rather than the format.
+
+98 data diagnostics are now XML-derived rather than replayed.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

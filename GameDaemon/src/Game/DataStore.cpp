@@ -91,6 +91,22 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- attraction-group aliases: the original logs one "construct item usable"
+    // record per XML row, in file order.
+    {
+        fs::path file = fs::path(dataPath) / "attractiongroupdata.xml";
+        std::ifstream in(file);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            const std::regex rec("<record\\b[^>]*/?>");
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), rec);
+                 it != std::sregex_iterator(); ++it) {
+                std::string alias = Attr(it->str(), "alias");
+                if (!alias.empty()) attractionGroups_.push_back(Utf8ToWide(alias));
+            }
+        }
+    }
+
     // --- contents-escape penalty rows: the original logs one per XML record,
     // with contents-type being the 1-based record index.
     {
