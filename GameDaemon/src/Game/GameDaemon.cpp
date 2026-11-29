@@ -522,13 +522,18 @@ bool GameDaemon::OpenPeer(int id, const char* enableKey, const char* addressKey,
     if (!net || !net->OpenPort((u32)id, 0, 2, mgr, 256)) return false;
     in_addr addr = {};
     inet_pton(AF_INET, WideToNarrow(address).c_str(), &addr);
-    u64 sid = 0;
-    blood::Session* s = net->FindPort((u32)id)
-                            ? net->FindPort((u32)id)->CreateOutgoingSession(&sid, addr, (u16)port, 2)
-                            : nullptr;
-    if (!s) return false;
-    s->deferConnectLogs = true;
-    s->ConnectTo(address.c_str(), (u16)port, true, L"GameDaemon.cpp", id);
+    // The original opens two cache channels at startup (one per world cluster
+    // channel) before the lobby channel. Mirror that session count.
+    int sessions = (id == 4) ? 2 : 1;
+    for (int k = 0; k < sessions; ++k) {
+        u64 sid = 0;
+        blood::Session* s = net->FindPort((u32)id)
+                                ? net->FindPort((u32)id)->CreateOutgoingSession(&sid, addr, (u16)port, 2)
+                                : nullptr;
+        if (!s) return false;
+        s->deferConnectLogs = true;
+        s->ConnectTo(address.c_str(), (u16)port, true, L"GameDaemon.cpp", id);
+    }
     return true;
 }
 
