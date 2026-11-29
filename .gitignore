@@ -12,6 +12,8 @@ bsConsole_sv64/build/
 analysis/ghidra_proj/
 analysis/mem/
 analysis/decomp/unknown.c
+analysis/GameDaemon.oracle.dll
+analysis/*.exe
 
 # Private test copies of the original and their logs/state
 tests/*_run/
