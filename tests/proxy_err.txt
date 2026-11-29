@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\serverside_re\game\tests\cache_proxy.py", line 20, in <module>
+    u = socket.create_connection(('127.0.0.1', TARGET))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\socket.py", line 851, in create_connection
+    raise exceptions[0]
+  File "C:\Program Files\Python311\Lib\socket.py", line 836, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it

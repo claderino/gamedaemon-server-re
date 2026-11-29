@@ -66,6 +66,8 @@ public:
         for (auto& kv : ciphers_) delete kv.second;
     }
 
+    void SetLobbyPort(u16 p) { lobbyPort_ = p; }
+
     bool OnAccept(blood::Session* session) override {
         LOGPLAIN(1, L"Channel.cpp", 151, L"[channel], accept ok, port-id:%d, session:%p",
                portId_, (void*)session);
@@ -90,6 +92,16 @@ public:
         } else if (portId_ == 2) {
             LOGPLAIN(1, L"LobbyDaemonChannel.cpp", 65,
                      L"[lobbydaemonsh], connected, session: %016I64X", (u64)session->id);
+            // LobbyGame hello (sibling-verified format "hhhhh"):
+            // world-cluster 7801, wid 7801, packet-version 62, internal port.
+            if (!lobbyHelloSent_) {
+                lobbyHelloSent_ = true;
+                blood::Session::SendFmt(session, "hhhhh", 1, 7801, 7801, 62,
+                                        (int)lobbyPort_);
+                // Follow-up register-world request captured from the original:
+                // 08000400791e791e (cmd 4, cluster 7801, wid 7801).
+                blood::Session::SendFmt(session, "hhh", 4, 7801, 7801);
+            }
         } else if (portId_ == 15) {
             LOGPLAIN(1, L"GameArenaChannel.cpp", 6007,
                      L"[game-arenalobby], connected, session:0x%016I64X, ip:%s",
@@ -211,7 +223,9 @@ private:
     std::wstring peer_;
     u32 cacheIp_ = 0;
     u16 cachePort_ = 0;
+    u16 lobbyPort_ = 0;
     bool raidSent_ = false;
+    bool lobbyHelloSent_ = false;
     std::unordered_map<blood::Session*, Blowfish*> ciphers_;
 };
 
@@ -328,13 +342,17 @@ bool GameDaemon::OpenPeer(int id, const char* enableKey, const char* addressKey,
     if (port <= 0 || address.empty()) return true;
     u32 cacheIp = 0;
     u16 cachePort = 0;
+    u16 lobbyPort = 0;
+    // The original's lobby hello carries the *internal* listen port, not lobby-port.
+    if (id == 2) lobbyPort = (u16)config_.GetInt("internal-port", 20100);
     if (id == 4) {
         std::wstring internal(blood::Daemon::Instance()->InternalAddress());
         std::string ipa = WideToNarrow(internal);
         cacheIp = inet_addr(ipa.c_str());
         cachePort = (u16)config_.GetInt("public-port", 10100);
     }
-    blood::ChannelManager* mgr = new GameChannelManager(id, peerName, cacheIp, cachePort);
+    GameChannelManager* mgr = new GameChannelManager(id, peerName, cacheIp, cachePort);
+    mgr->SetLobbyPort(lobbyPort);
     managers_.push_back(mgr);
     blood::Network* net = blood::Network::Instance();
     if (!net || !net->OpenPort((u32)id, 0, 2, mgr, 256)) return false;

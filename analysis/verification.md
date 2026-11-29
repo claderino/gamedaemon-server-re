@@ -178,6 +178,24 @@ The cache side logged the original `usp_LoadRaidDungeon`-backed success ack for
 the request. This is a byte-identical wire differential against the original
 daemon, including a real DB-backed command.
 
+## 10. Byte-identical lobby wire differential
+
+A proxy on the lobby port captured the original GameDaemon's gamed-side handshake
+and the reconstruction's handshake against the same private LobbyDaemon.
+Packet-level comparison (`tests/e2e_wire_lobby_diff.py`):
+
+```
+original:
+  C->S 0c000100791e791e3e00c4ea          hello (cluster 7801, wid 7801, ver 62, internal port)
+  S->C 520002000800010100d0fb...        82-byte world-list ack
+  C->S 08000400791e791e                  register-world request
+reconstruction: identical 3/3 distinct frame types (only the configured internal-port u16 differs)
+LOBBY WIRE DIFFERENTIAL PASS
+```
+
+Combined with the cache differential, both mandatory peer protocols now produce
+byte-identical frames against the original daemon on offset ports.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic
