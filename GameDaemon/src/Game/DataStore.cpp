@@ -91,6 +91,22 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- challenge-list week count: the original logs one record with the number
+    // of week* challenge-type rows.
+    {
+        fs::path file = fs::path(dataPath) / "challengelistdata.xml";
+        std::ifstream in(file);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            const std::regex rec("<record\\b[^>]*/?>");
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), rec);
+                 it != std::sregex_iterator(); ++it) {
+                std::string type = Attr(it->str(), "challenge-type");
+                if (type.compare(0, 4, "week") == 0) ++challengeWeekCount_;
+            }
+        }
+    }
+
     // --- battlefield grades: the original validates by grade, emitting one record
     // per season type for each grade (occupation-war=4, capture-the-flag=7).
     {

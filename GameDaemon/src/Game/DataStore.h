@@ -32,6 +32,7 @@ public:
     const std::vector<std::wstring>& AttractionGroups() const { return attractionGroups_; }
     struct BattleGrade { int seasonType; int grade; int score; int bonus; };
     const std::vector<BattleGrade>& BattleGrades() const { return battleGrades_; }
+    int ChallengeWeekCount() const { return challengeWeekCount_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -44,6 +45,7 @@ private:
     std::vector<int> penaltyScores_;
     std::vector<std::wstring> attractionGroups_;
     std::vector<BattleGrade> battleGrades_;
+    int challengeWeekCount_ = 0;
 };
 
 } // namespace gamed

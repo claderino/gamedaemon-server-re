@@ -298,6 +298,12 @@ from `battlefieldgradedata.xml`, interleaving season types 4/7 per grade exactly
 as the original does. Values and order match the oracle log record-for-record.
 108 data diagnostics are now XML-derived rather than replayed.
 
+## 18. Challenge-list count derived from XML
+
+`DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
+by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
+original record exactly. 109 data diagnostics are now XML-derived rather than replayed.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

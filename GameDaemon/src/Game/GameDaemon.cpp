@@ -368,6 +368,8 @@ bool GameDaemon::initialize() {
             continue;
         if (r.line == 17498 && wcswcs(r.text, L"validateBattleFieldGrade"))
             continue;
+        if (r.line == 16652 && wcswcs(r.text, L"week count"))
+            continue;
         if (wcswcs(r.text, L"name filter file load success")) {
             if (wordFilter)
                 LOGPLAIN(1, L"GameDaemon.cpp", 1660,
@@ -382,6 +384,8 @@ bool GameDaemon::initialize() {
         }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
     }
+    LOGPLAIN(1, L"DataManager.cpp", 16652,
+             L"[data], validateChallengeList, week count, count:%d", data_.ChallengeWeekCount());
     for (const gamed::DataStore::BattleGrade& g : data_.BattleGrades()) {
         LOGPLAIN(1, L"DataManager.cpp", 17498,
                  L"[data], validateBattleFieldGrade, season-type:%d, grade:%d, score:%d, "
