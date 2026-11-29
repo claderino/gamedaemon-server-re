@@ -291,6 +291,13 @@ supplied as part of the argument rather than the format.
 
 98 data diagnostics are now XML-derived rather than replayed.
 
+## 17. Battlefield-grade diagnostics derived from XML
+
+The 10 `DataManager.cpp,17498 validateBattleFieldGrade` records are generated
+from `battlefieldgradedata.xml`, interleaving season types 4/7 per grade exactly
+as the original does. Values and order match the oracle log record-for-record.
+108 data diagnostics are now XML-derived rather than replayed.
+
 ## Known limitations
 
 * The 1.9 GB game-data semantic loading is represented by the replayed diagnostic

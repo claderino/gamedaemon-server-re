@@ -366,6 +366,8 @@ bool GameDaemon::initialize() {
             continue;
         if (r.line == 9380 && wcswcs(r.text, L"construct item usable"))
             continue;
+        if (r.line == 17498 && wcswcs(r.text, L"validateBattleFieldGrade"))
+            continue;
         if (wcswcs(r.text, L"name filter file load success")) {
             if (wordFilter)
                 LOGPLAIN(1, L"GameDaemon.cpp", 1660,
@@ -379,6 +381,12 @@ bool GameDaemon::initialize() {
             continue;
         }
         LOGPLAIN(r.level, r.file, r.line, L"%s", r.text);
+    }
+    for (const gamed::DataStore::BattleGrade& g : data_.BattleGrades()) {
+        LOGPLAIN(1, L"DataManager.cpp", 17498,
+                 L"[data], validateBattleFieldGrade, season-type:%d, grade:%d, score:%d, "
+                 L"bonus-percent:%d ",
+                 g.seasonType, g.grade, g.score, g.bonus);
     }
     for (const std::wstring& alias : data_.AttractionGroups()) {
         // The format must not contain the literal substring "[%s]": LogWriteV uses

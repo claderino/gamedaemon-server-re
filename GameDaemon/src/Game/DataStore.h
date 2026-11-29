@@ -30,6 +30,8 @@ public:
     const std::vector<NewbieCare>& NewbieCareRecords() const { return newbieCare_; }
     const std::vector<int>& PenaltyScores() const { return penaltyScores_; }
     const std::vector<std::wstring>& AttractionGroups() const { return attractionGroups_; }
+    struct BattleGrade { int seasonType; int grade; int score; int bonus; };
+    const std::vector<BattleGrade>& BattleGrades() const { return battleGrades_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -41,6 +43,7 @@ private:
     std::vector<NewbieCare> newbieCare_;
     std::vector<int> penaltyScores_;
     std::vector<std::wstring> attractionGroups_;
+    std::vector<BattleGrade> battleGrades_;
 };
 
 } // namespace gamed

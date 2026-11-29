@@ -91,6 +91,36 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- battlefield grades: the original validates by grade, emitting one record
+    // per season type for each grade (occupation-war=4, capture-the-flag=7).
+    {
+        fs::path file = fs::path(dataPath) / "battlefieldgradedata.xml";
+        std::ifstream in(file);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            const std::regex rec("<record\\b[^>]*/?>");
+            std::vector<BattleGrade> byType[2];
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), rec);
+                 it != std::sregex_iterator(); ++it) {
+                std::string a = it->str();
+                std::string type = Attr(a, "season-type");
+                int slot = type == "party-battle-occupation-war" ? 0 :
+                           type == "party-battle-capture-the-flag" ? 1 : -1;
+                if (slot < 0) continue;
+                BattleGrade g;
+                g.seasonType = slot == 0 ? 4 : 7;
+                g.grade = atoi(Attr(a, "grade").c_str());
+                g.score = atoi(Attr(a, "score").c_str());
+                g.bonus = atoi(Attr(a, "point-bonus-percent").c_str());
+                byType[slot].push_back(g);
+            }
+            for (size_t i = 0; i < byType[0].size(); ++i) {
+                battleGrades_.push_back(byType[0][i]);
+                if (i < byType[1].size()) battleGrades_.push_back(byType[1][i]);
+            }
+        }
+    }
+
     // --- attraction-group aliases: the original logs one "construct item usable"
     // record per XML row, in file order.
     {
