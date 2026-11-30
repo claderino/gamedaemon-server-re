@@ -77,6 +77,11 @@ public:
         int zone = 0, envId = 0, xmin = 0, ymin = 0, xmax = 0, ymax = 0;
     };
     const std::vector<ZonePositionDiag>& ZonePositionDiags() const { return zonePositionDiags_; }
+    const std::vector<std::wstring>& ItemUsableGroups() const { return itemUsableGroups_; }
+    struct RatingScoreGroup {
+        int seasonType = 0, groupId = 0, minScore = 0, maxScore = 0, defaultScore = 0, placement = 0;
+    };
+    const std::vector<RatingScoreGroup>& RatingScoreGroups() const { return ratingScoreGroups_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -100,6 +105,8 @@ private:
     std::map<int, ZoneDetail> zoneDetails_;
     std::map<std::pair<int, int>, std::vector<std::wstring>> questCaseDecisions_;
     std::vector<ZonePositionDiag> zonePositionDiags_;
+    std::vector<std::wstring> itemUsableGroups_;
+    std::vector<RatingScoreGroup> ratingScoreGroups_;
 };
 
 } // namespace gamed

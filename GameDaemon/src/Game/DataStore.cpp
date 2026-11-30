@@ -638,6 +638,64 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- DataManager.cpp,9359: one record per item-usable-group in file order.
+    {
+        std::ifstream in(fs::path(dataPath) / "itemusablegroupdata.xml", std::ios::binary);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                 it != std::sregex_iterator(); ++it) {
+                std::string alias = Attr(it->str(), "alias");
+                if (!alias.empty()) itemUsableGroups_.push_back(Utf8ToWide(alias));
+            }
+        }
+    }
+
+    // --- DataManager.cpp,11398: default rating score groups. The numeric
+    // season-contents-type mapping and the next group's min-1 as max come from
+    // the decompiled loader.
+    {
+        std::ifstream in(fs::path(dataPath) / "defaultratingscoregroupdata.xml", std::ios::binary);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            struct Row { std::string season; int group, min, def, placement; };
+            std::vector<Row> rows;
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                 it != std::sregex_iterator(); ++it) {
+                const std::string line = it->str();
+                Row r;
+                r.season = Attr(line, "season-contents-type");
+                r.group = atoi(Attr(line, "group-id").c_str());
+                r.min = atoi(Attr(line, "min-rating-score").c_str());
+                r.def = atoi(Attr(line, "default-rating-score").c_str());
+                r.placement = Attr(line, "is-placement-test") == "y" ? 1 : 0;
+                rows.push_back(r);
+            }
+            auto seasonNum = [](const std::string& s) {
+                if (s == "duel-death-match-1vs1") return 1;
+                if (s == "duel-tag-match-3vs3") return 3;
+                if (s == "party-battle-capture-the-flag") return 4;
+                if (s == "party-battle-occupation-war") return 7;
+                return 0;
+            };
+            for (size_t i = 0; i < rows.size(); ++i) {
+                int mx = 2147483647;
+                for (const Row& n : rows) {
+                    if (n.season == rows[i].season && n.group == rows[i].group + 1) {
+                        mx = n.min - 1; break;
+                    }
+                }
+                ratingScoreGroups_.push_back({seasonNum(rows[i].season), rows[i].group,
+                    rows[i].min, mx, rows[i].def, rows[i].placement});
+            }
+            std::sort(ratingScoreGroups_.begin(), ratingScoreGroups_.end(),
+                [](const RatingScoreGroup& a, const RatingScoreGroup& b) {
+                    if (a.groupId != b.groupId) return a.groupId < b.groupId;
+                    return a.seasonType < b.seasonType;
+                });
+        }
+    }
+
     // --- name filter (banned-word filter input) ---
     nameFilterPath_ = dataPath + L"BnSFilterName.txt";
     std::ifstream nf(nameFilterPath_, std::ios::binary);

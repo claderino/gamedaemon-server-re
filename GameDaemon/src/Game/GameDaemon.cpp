@@ -442,6 +442,30 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iUsableGroup = 0, iRating = 0;
+    auto emitUsableGroup = [&]() {
+        const auto& v = data_.ItemUsableGroups();
+        if (iUsableGroup < v.size()) {
+            // Avoid a literal "[%s]" in the format: LogWriteV treats it as a
+            // metadata marker and would skip the argument.
+            std::wstring bracketed = L"[" + v[iUsableGroup++] + L"]";
+            LOGPLAIN(1, L"DataManager.cpp", 9359,
+                     L"[construct item usable] execute %s usable group", bracketed.c_str());
+        }
+    };
+    auto emitRating = [&]() {
+        const auto& v = data_.RatingScoreGroups();
+        if (iRating < v.size()) {
+            const gamed::DataStore::RatingScoreGroup& r = v[iRating++];
+            LOGPLAIN(1, L"DataManager.cpp", 11398,
+                     L"[default-rating-score-group-data] loaded default rating score "
+                     L"group data record, season-contents-type:%d, group-id:%d, "
+                     L"min-rating-score:%d, max-rating-score:%d, default-rating-score:%d, "
+                     L"is-placement-test:%d",
+                     r.seasonType, r.groupId, r.minScore, r.maxScore, r.defaultScore,
+                     r.placement);
+        }
+    };
     size_t iZonePos = 0;
     auto emitZonePosition = [&]() {
         const auto& v = data_.ZonePositionDiags();
@@ -579,6 +603,14 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 9359 && wcswcs(r.text, L"usable group")) {
+            emitUsableGroup();
+            continue;
+        }
+        if (r.line == 11398 && wcswcs(r.text, L"default rating score group")) {
+            emitRating();
             continue;
         }
         if (r.line == 11911 && wcswcs(r.text, L"position is out of range")) {
