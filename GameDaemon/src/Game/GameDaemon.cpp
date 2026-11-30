@@ -442,6 +442,24 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iRaidStep = 0, iRaidKey = 0;
+    auto emitRaidStep = [&]() {
+        const auto& v = data_.RaidSteps();
+        if (iRaidStep < v.size()) {
+            const gamed::DataStore::RaidStep& r = v[iRaidStep++];
+            LOGPLAIN(1, L"DataManager.cpp", 10049,
+                     L"[raid dungeon data], DataManager::loadHiddenFieldFromRaidDungeon(), "
+                     L"dungeonId:%d, step:%d, npcAlias:%s, zoneDataId:%d",
+                     r.dungeonId, r.step, r.npcAlias.c_str(), r.zoneDataId);
+        }
+    };
+    auto emitRaidKey = [&]() {
+        const auto& v = data_.RaidAttractionKeys();
+        if (iRaidKey < v.size())
+            LOGPLAIN(1, L"DataManager.cpp", 10022,
+                     L"[raid dungeon data], DataManager::loadHiddenFieldFromRaidDungeon(), "
+                     L"zone->attraction.table:129, zone->attraction.key:%d", v[iRaidKey++]);
+    };
     size_t iUsableGroup = 0, iRating = 0;
     auto emitUsableGroup = [&]() {
         const auto& v = data_.ItemUsableGroups();
@@ -603,6 +621,14 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 10049 && wcswcs(r.text, L"dungeonId:")) {
+            emitRaidStep();
+            continue;
+        }
+        if (r.line == 10022 && wcswcs(r.text, L"zone->attraction.key")) {
+            emitRaidKey();
             continue;
         }
         if (r.line == 9359 && wcswcs(r.text, L"usable group")) {

@@ -82,6 +82,12 @@ public:
         int seasonType = 0, groupId = 0, minScore = 0, maxScore = 0, defaultScore = 0, placement = 0;
     };
     const std::vector<RatingScoreGroup>& RatingScoreGroups() const { return ratingScoreGroups_; }
+    struct RaidStep {
+        int dungeonId = 0, step = 0, zoneDataId = 0;
+        std::wstring npcAlias;
+    };
+    const std::vector<RaidStep>& RaidSteps() const { return raidSteps_; }
+    const std::vector<int>& RaidAttractionKeys() const { return raidAttractionKeys_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -107,6 +113,9 @@ private:
     std::vector<ZonePositionDiag> zonePositionDiags_;
     std::vector<std::wstring> itemUsableGroups_;
     std::vector<RatingScoreGroup> ratingScoreGroups_;
+    std::vector<RaidStep> raidSteps_;
+    std::vector<int> raidAttractionKeys_;
+    std::map<std::string, int> zoneAliasIds_;
 };
 
 } // namespace gamed

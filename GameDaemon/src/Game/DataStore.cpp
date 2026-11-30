@@ -365,6 +365,11 @@ bool DataStore::Load(const std::wstring& dataPath) {
                 {
                     ZoneDetail detail;
                     detail.alias = Utf8ToWide(Attr(line, "alias"));
+                    {
+                        std::string za = Attr(line, "alias");
+                        std::transform(za.begin(), za.end(), za.begin(), ::tolower);
+                        zoneAliasIds_[za] = atoi(dirName.c_str());
+                    }
                     std::string ty = Attr(line, "zone-type2");
                     detail.type2 = ty == "none" ? 0 : ty == "persistent" ? 1 :
                                    ty == "single" ? 2 : ty == "instant" ? 3 : 0;
@@ -693,6 +698,51 @@ bool DataStore::Load(const std::wstring& dataPath) {
                     if (a.groupId != b.groupId) return a.groupId < b.groupId;
                     return a.seasonType < b.seasonType;
                 });
+        }
+    }
+
+    // --- raid dungeon hidden fields: one record per boss step, with the boss's
+    // full alias resolved from bossnpcdata.xml and the zone id from its alias.
+    {
+        std::set<std::wstring> bossAliases;
+        {
+            std::ifstream in(fs::path(dataPath) / "bossnpcdata.xml", std::ios::binary);
+            if (in) {
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                const std::regex aliasRe("alias=\"([^\"]+)\"");
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), aliasRe);
+                     it != std::sregex_iterator(); ++it) bossAliases.insert(Utf8ToWide(it->str(1)));
+            }
+        }
+        std::ifstream in(fs::path(dataPath) / "raiddungeondata.xml", std::ios::binary);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                 it != std::sregex_iterator(); ++it) {
+                const std::string line = it->str();
+                int rid = atoi(Attr(line, "id").c_str());
+                if (rid <= 0) continue;
+                for (int step = 1; step <= 4; ++step) {
+                    std::string base = Attr(line, ("boss-npc-" + std::to_string(step)).c_str());
+                    if (base.empty()) continue;
+                    std::string wbase = base;
+                    std::transform(wbase.begin(), wbase.end(), wbase.begin(), ::towlower);
+                    std::wstring full;
+                    for (const std::wstring& a : bossAliases) {
+                        std::string narrow(a.begin(), a.end());
+                        std::transform(narrow.begin(), narrow.end(), narrow.begin(), ::tolower);
+                        if (narrow.compare(0, wbase.size() + 5, wbase + "_boss") == 0) {
+                            full = a; break;
+                        }
+                    }
+                    if (full.empty()) full = Utf8ToWide(base + "_BossNPC");
+                    std::string zone = Attr(line, ("zone-" + std::to_string(step)).c_str());
+                    std::transform(zone.begin(), zone.end(), zone.begin(), ::tolower);
+                    int zid = zoneAliasIds_.count(zone) ? zoneAliasIds_[zone] : 0;
+                    raidSteps_.push_back({rid, step, zid, full});
+                    raidAttractionKeys_.push_back(rid);
+                }
+            }
         }
     }
 
