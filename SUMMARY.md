@@ -76,10 +76,10 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * Peer wire differentials against the original daemon on offset ports:
   cache **4/4 distinct frames**, lobby **3/3 distinct frames**, arena hello
   **byte-identical** after normalizing only the configured test ports.
-* **1,960 data diagnostics are now derived from the real XML data**: 1,957 as
-  above, plus 3 `DataManager.cpp,4923` records for attraction quests whose
-  `max-repeat` is not `-1`. The remaining ~126 records are still replayed from
-  the captured startup log.
+* **1,964 data diagnostics are now derived from the real XML data**: 1,960 as
+  above, plus 4 small records (`11685` persistent zero-channel zones, `4031`
+  unresolved quest zoneenv2 ids). The remaining ~122 records are still replayed
+  from the captured startup log.
 * Four production listeners reproduced on private offset ports; only test ports
   were bound. All three production GameDaemon PIDs and their ports stayed alive.
 

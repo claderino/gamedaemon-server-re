@@ -46,6 +46,12 @@ bool DataStore::GetQuestCaseDecision(int quest, int mission, int caseIndex,
     return !out.empty();
 }
 
+bool DataStore::IsValidEnv2Alias(const std::wstring& alias) const {
+    std::string narrow(alias.begin(), alias.end());
+    std::transform(narrow.begin(), narrow.end(), narrow.begin(), ::tolower);
+    return env2Aliases_.count(narrow) != 0;
+}
+
 bool DataStore::GetQuestCaseObject(int quest, int mission, int caseIndex,
                                    std::wstring& out) const {
     auto it = questCaseObjects_.find({quest, mission, caseIndex});
@@ -394,6 +400,7 @@ bool DataStore::Load(const std::wstring& dataPath) {
                     std::string tyStr = ty == "none" ? "unknown" : ty;
                     tyStr.resize(10, ' ');  // original pads zone-type2-str to 10 chars
                     detail.type2Str = Utf8ToWide(tyStr);
+                    detail.maxChannel = atoi(Attr(line, "max-channel").c_str());
                     detail.xmin = atoi(Attr(line, "sector-xmin").c_str()) * 64;
                     detail.xmax = (atoi(Attr(line, "sector-xmax").c_str()) + 1) * 64;
                     detail.ymin = atoi(Attr(line, "sector-ymin").c_str()) * 64;
@@ -423,6 +430,12 @@ bool DataStore::Load(const std::wstring& dataPath) {
         std::sort(cubes_.begin(), cubes_.end(), [](const CubeRecord& a, const CubeRecord& b) {
             return a.zoneId < b.zoneId;
         });
+        for (const auto& z : zoneDetails_) {
+            if (z.second.type2 == 1 && z.second.maxChannel == 0)
+                persistentZeroChannel_.push_back({z.first});
+        }
+        std::sort(persistentZeroChannel_.begin(), persistentZeroChannel_.end(),
+            [](const SimpleZoneDiag& a, const SimpleZoneDiag& b) { return a.zone < b.zone; });
     }
 
     // --- DataManager.cpp,4318: quest transits whose zone alias does not resolve.
@@ -488,6 +501,7 @@ bool DataStore::Load(const std::wstring& dataPath) {
                 env2Aliases.insert(v);
             }
         }
+        env2Aliases_ = env2Aliases;
         {
             fs::path zoneRoot = fs::path(dataPath) / "zone";
             for (const auto& dir : fs::directory_iterator(zoneRoot, ec)) {

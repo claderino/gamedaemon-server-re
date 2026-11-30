@@ -442,6 +442,31 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iZeroChannel = 0;
+    auto emitZeroChannel = [&]() {
+        const auto& v = data_.PersistentZeroChannel();
+        if (iZeroChannel < v.size())
+            LOGPLAIN(0, L"DataManager.cpp", 11685,
+                     L"[zone data], persistant zone's max channel MUST be great than 0, "
+                     L"zone:%d, max-channel:0", v[iZeroChannel++].zone);
+    };
+    auto emitInvalidEnv2 = [&](const wchar_t* text) {
+        int quest = afterInt(text, L"quest:");
+        int mission = afterInt(text, L"mission:");
+        int caseIndex = afterInt(text, L"caseindex:");
+        std::wstring obj;
+        if (!data_.GetQuestCaseObject(quest, mission, caseIndex, obj)) return;
+        size_t p = obj.find(L"zoneenv2:");
+        int envid = 0;
+        if (p != std::wstring::npos) {
+            std::wstring alias = obj.substr(p + 9);
+            if (data_.IsValidEnv2Alias(alias)) return;
+        }
+        LOGPLAIN(0, L"DataManager.cpp", 4031,
+                 L"[datamanager], insertQuest, invalid zoneenv2 id, mission, "
+                 L"quest:%d, mission:%d, caseindex:%d, envid:%d",
+                 quest, mission, caseIndex, envid);
+    };
     size_t iInvalidQuest = 0;
     auto emitInvalidQuest = [&]() {
         const auto& v = data_.InvalidQuestRange();
@@ -663,6 +688,14 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 11685 && wcswcs(r.text, L"max channel MUST be great than 0")) {
+            emitZeroChannel();
+            continue;
+        }
+        if (r.line == 4031 && wcswcs(r.text, L"invalid zoneenv2 id")) {
+            emitInvalidEnv2(r.text);
             continue;
         }
         if (r.line == 4923 && wcswcs(r.text, L"invalid quest id range")) {

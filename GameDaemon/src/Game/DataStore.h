@@ -3,6 +3,7 @@
 // name-filter state that the observable startup path actually consumes.
 #pragma once
 #include <map>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -69,6 +70,7 @@ public:
     struct ZoneDetail {
         std::wstring alias; int type2 = 0; std::wstring type2Str;
         int xmin = 0, xmax = 0, ymin = 0, ymax = 0;  // sector bounds * 64, max exclusive
+        int maxChannel = 0;
     };
     // Lookup by zone id from zone/<id>/zonedata.*.xml for attraction diagnostics.
     bool GetZoneDetail(int id, ZoneDetail& out) const;
@@ -95,6 +97,9 @@ public:
     struct QuestTransitDiag { int quest = 0, transit = 0; };
     const std::vector<QuestTransitDiag>& QuestTransits() const { return questTransits_; }
     const std::vector<int>& InvalidQuestRange() const { return invalidQuestRange_; }
+    struct SimpleZoneDiag { int zone = 0; };
+    const std::vector<SimpleZoneDiag>& PersistentZeroChannel() const { return persistentZeroChannel_; }
+    bool IsValidEnv2Alias(const std::wstring& alias) const;
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -126,6 +131,8 @@ private:
     std::vector<MessageDupDiag> messageDups_;
     std::vector<QuestTransitDiag> questTransits_;
     std::vector<int> invalidQuestRange_;
+    std::vector<SimpleZoneDiag> persistentZeroChannel_;
+    std::set<std::string> env2Aliases_;
     std::map<std::string, int> zoneAliasIds_;
 };
 
