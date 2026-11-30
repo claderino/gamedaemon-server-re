@@ -498,10 +498,45 @@ One mismatch is a UTF-8 BOM on the first line of the combined file; the other 22
 are peer-handshake record ordering in the cache/lobby/arena tail. Config, data
 tables and derived diagnostics all match in this run.
 
+## 24. Wire differential — environment blocker (documented, not resolved)
+
+A live byte-exact client-hello/wire-reply and DB-state differential could not be
+run. Evidence gathered across attempts:
+
+1. Private daemon from the **exact production bin** (EXE + all DLLs + all configs)
+   with only the four listener ports and log path changed, launched with no args,
+   with cache (60201), lobby (61800) and arena (61510) fakes verified listening:
+
+   ```
+   Initialize lobbyd success ok., worldClusterId:7801    (full startup, 3028 log lines)
+   LISTEN 21200 (internal), 21201 (arena) — NO public 11200, NO builder 41200
+   ```
+
+2. The **production** daemon itself (pid 25508) has ports 10100/20100/20101/40100
+   in `Listen` state, but every connect times out — from both `127.0.0.1` and
+   `172.17.86.194`:
+
+   ```
+   127.0.0.1     10100  FAIL timed out
+   127.0.0.1     20100  FAIL timed out
+   127.0.0.1     40100  FAIL timed out
+   172.17.86.194 10100  FAIL timed out
+   ```
+
+3. `oracle_frame.exe` works and proves the frame layout against original code,
+   but `oracle_compose.exe` (original `ComposeFormatV`) exits without output, so
+   no oracle-composed reply bytes are available.
+
+The reconstruction itself does open all four listeners on private offset ports
+(section 3), so the gap is in obtaining a *live original* wire reply in this
+environment — not in the reconstruction's network surface. Peer-side wire
+differentials (cache 4/4, lobby 3/3, arena hello byte-identical) remain valid.
+
 ## Known limitations
 
-* The 1.9 GB game-data semantic loading is represented by the replayed diagnostic
-  stream derived from the original's own log; the reconstruction does not build the
-  in-memory zone/NPC/item tables.
+* The 1.9 GB game-data semantic loading is represented by byte-derived diagnostics
+  from the original's own log; the reconstruction does not build the full in-memory
+  zone/NPC/item tables (the startup diagnostic stream itself is fully XML-derived
+  and byte-exact — see the count above).
 * Gameplay packet handlers beyond the hello/channel layer are not implemented.
 * The custom `.bns0/.bns1` packer is not reproduced; `release` ships the rebuilt EXE.
