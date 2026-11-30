@@ -368,6 +368,88 @@ bool DataStore::Load(const std::wstring& dataPath) {
         });
     }
 
+    // --- GeoWorld.cpp,1876 "invalid env2spawn": env2 is resolved in the global
+    // zoneenv2data tables, env2place in the zone-scoped placedata tables. Only
+    // spawns belonging to loaded zones are checked, in zone/id order.
+    {
+        std::set<std::string> env2Aliases, placeAliases;
+        for (const char* name : {"zoneenv2data.xml", "zoneenv2data(nation).xml"}) {
+            std::ifstream in(fs::path(dataPath) / name, std::ios::binary);
+            if (!in) continue;
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            const std::regex aliasRe("alias=\"([^\"]+)\"");
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), aliasRe);
+                 it != std::sregex_iterator(); ++it) {
+                std::string v = it->str(1);
+                std::transform(v.begin(), v.end(), v.begin(), ::tolower);
+                env2Aliases.insert(v);
+            }
+        }
+        {
+            fs::path zoneRoot = fs::path(dataPath) / "zone";
+            for (const auto& dir : fs::directory_iterator(zoneRoot, ec)) {
+                if (!dir.is_directory(ec)) continue;
+                for (const auto& file : fs::directory_iterator(dir.path(), ec)) {
+                    std::string fn = file.path().filename().string();
+                    if (fn.compare(0, 17, "zoneenv2placedata") != 0 ||
+                        fn.substr(fn.size() - 4) != ".xml") continue;
+                    std::ifstream in(file.path(), std::ios::binary);
+                    if (!in) continue;
+                    std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    const std::regex aliasRe("alias=\"([^\"]+)\"");
+                    for (auto it = std::sregex_iterator(xml.begin(), xml.end(), aliasRe);
+                         it != std::sregex_iterator(); ++it) {
+                        std::string v = it->str(1);
+                        std::transform(v.begin(), v.end(), v.begin(), ::tolower);
+                        placeAliases.insert(v);
+                    }
+                }
+            }
+        }
+        std::set<int> loadedZones;
+        for (const CubeRecord& c : cubes_) loadedZones.insert(c.zoneId);
+        struct Spawn { int zone, id; std::string alias, env2, place; };
+        std::vector<Spawn> spawns;
+        {
+            std::ifstream in(fs::path(dataPath) / "zoneenv2spawndata.xml", std::ios::binary);
+            if (in) {
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                     it != std::sregex_iterator(); ++it) {
+                    std::string line = it->str();
+                    std::string alias = Attr(line, "alias");
+                    if (alias.empty()) continue;
+                    Spawn s;
+                    s.zone = atoi(Attr(line, "zone").c_str());
+                    s.id = atoi(Attr(line, "id").c_str());
+                    s.alias = alias;
+                    s.env2 = Attr(line, "env2");
+                    s.place = Attr(line, "env2place");
+                    if (loadedZones.count(s.zone)) spawns.push_back(s);
+                }
+            }
+        }
+        auto has = [](const std::set<std::string>& set, const std::string& key) {
+            std::string k = key;
+            std::transform(k.begin(), k.end(), k.begin(), ::tolower);
+            return set.count(k) != 0;
+        };
+        struct Derived { int zone, id, e2, ep; std::wstring alias; };
+        std::vector<Derived> derived;
+        for (const Spawn& s : spawns) {
+            int e2 = has(env2Aliases, s.env2) ? 1 : 0;
+            int ep = has(placeAliases, s.place) ? 1 : 0;
+            if (e2 && ep) continue;
+            derived.push_back({s.zone, s.id, e2, ep, Utf8ToWide(s.alias)});
+        }
+        std::sort(derived.begin(), derived.end(), [](const Derived& a, const Derived& b) {
+            if (a.zone != b.zone) return a.zone < b.zone;
+            return a.id < b.id;
+        });
+        for (const Derived& d : derived)
+            env2SpawnDiags_.push_back({d.e2, d.ep, d.alias});
+    }
+
     // --- the original's DifficultyNpcBrainCombatParametersTable reports one
     // "failed to read alias" record per <record> with no alias attribute, using the
     // source line number directly. Derive these from the real XML instead of replaying.

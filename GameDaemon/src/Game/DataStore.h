@@ -61,6 +61,9 @@ public:
     };
     // GeoWorld.cpp,2502: construct cube, derived from each zone's sector bounds.
     const std::vector<CubeRecord>& Cubes() const { return cubes_; }
+    struct Env2SpawnDiag { int env2Found = 0, placeFound = 0; std::wstring alias; };
+    // GeoWorld.cpp,1876: invalid env2spawn references, in zone/id order.
+    const std::vector<Env2SpawnDiag>& Env2SpawnDiags() const { return env2SpawnDiags_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -80,6 +83,7 @@ private:
     std::vector<QuestCaseDiag> questPartyBroadcastDecision_;
     std::vector<RetiredStepDiag> questRetiredStepDecisions_;
     std::vector<CubeRecord> cubes_;
+    std::vector<Env2SpawnDiag> env2SpawnDiags_;
 };
 
 } // namespace gamed

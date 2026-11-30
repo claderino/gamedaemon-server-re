@@ -442,6 +442,17 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iEnv2Spawn = 0;
+    auto emitEnv2Spawn = [&]() {
+        const auto& v = data_.Env2SpawnDiags();
+        if (iEnv2Spawn < v.size()) {
+            const gamed::DataStore::Env2SpawnDiag& d = v[iEnv2Spawn++];
+            LOGPLAIN(0, L"GeoWorld.cpp", 1876,
+                     L"[zone-data], invalid env; invalid zoneenv2spawn; "
+                     L"env2(%d) or env2place(%d) data is invalid, env2spawn-alias:%s",
+                     d.env2Found, d.placeFound, d.alias.c_str());
+        }
+    };
     auto emitCube = [&](const wchar_t* text) {
         int zoneId = afterInt(text, L"geozone:");
         // Two zones take their geometry from another source; keep their original text.
@@ -533,6 +544,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 1876 && wcswcs(r.text, L"invalid zoneenv2spawn")) {
+            emitEnv2Spawn();
             continue;
         }
         if (r.line == 2502 && wcswcs(r.text, L"construct cube")) {
