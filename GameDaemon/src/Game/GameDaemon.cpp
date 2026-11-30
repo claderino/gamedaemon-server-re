@@ -442,6 +442,15 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitStepFailDecision = [&](const wchar_t* text) {
+        int quest = afterInt(text, L"quest:");
+        std::wstring dec;
+        if (!data_.MissionStepFailDecision(quest, dec)) return;
+        LOGPLAIN(0, L"DataManager.cpp", 5628,
+                 L"[Datamanager], loadHiddenFieldFromQuest, mission-step-fail? "
+                 L"quest-decision? ?? ? ????. quest:%d, quest-decision:%s",
+                 quest, dec.c_str());
+    };
     auto emitPhaseZone = [&](const wchar_t* text) {
         int quest = afterInt(text, L"quest id:");
         int transit = afterInt(text, L"transit id:");
@@ -772,6 +781,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 5628 && wcswcs(r.text, L"mission-step-fail? quest-decision")) {
+            emitStepFailDecision(r.text);
             continue;
         }
         if (r.line == 4323 && wcswcs(r.text, L"phase zone")) {

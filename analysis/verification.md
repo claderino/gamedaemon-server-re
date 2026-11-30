@@ -302,7 +302,7 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 1,985 data diagnostics are now XML-derived rather than replayed.
+original record exactly. 1,986 data diagnostics are now XML-derived rather than replayed.
 
 ## 22. Quest diagnostics derived from the sharded quest tables
 
@@ -376,6 +376,9 @@ from `zone/<id>/zonedata.*.xml` (alias, zone-type2 number and its fixed-width
 10-character string). The replay slots supply only the zone ids, since which
 zones have empty attraction is decided by the original's data pipeline.
 `analysis/derive_11444.py` verifies all 296 records byte-identical.
+
+`DataManager.cpp,5628` (1) reads its quest-decision from the quest's
+`mission-step-fail` element; `analysis/derive_5628.py` verifies it byte-identical.
 
 `DataManager.cpp,4323` (1) resolves its zone id from the quest transit alias;
 `analysis/derive_4323.py` verifies it byte-identical.

@@ -98,6 +98,7 @@ public:
     struct QuestTransitDiag { int quest = 0, transit = 0; };
     const std::vector<QuestTransitDiag>& QuestTransits() const { return questTransits_; }
     int QuestTransitZone(int quest, int transit) const;
+    bool MissionStepFailDecision(int quest, std::wstring& out) const;
     const std::vector<int>& InvalidQuestRange() const { return invalidQuestRange_; }
     struct SimpleZoneDiag { int zone = 0; };
     const std::vector<SimpleZoneDiag>& PersistentZeroChannel() const { return persistentZeroChannel_; }
@@ -144,6 +145,7 @@ private:
     std::vector<MessageDupDiag> messageDups_;
     std::vector<QuestTransitDiag> questTransits_;
     std::map<std::pair<int, int>, int> questTransitZones_;
+    std::map<int, std::wstring> missionStepFailDecisions_;
     std::vector<int> invalidQuestRange_;
     std::vector<SimpleZoneDiag> persistentZeroChannel_;
     std::vector<SimpleZoneDiag> respawnDiags_;

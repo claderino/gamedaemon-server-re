@@ -47,6 +47,13 @@ bool DataStore::GetQuestCaseDecision(int quest, int mission, int caseIndex,
     return !out.empty();
 }
 
+bool DataStore::MissionStepFailDecision(int quest, std::wstring& out) const {
+    auto it = missionStepFailDecisions_.find(quest);
+    if (it == missionStepFailDecisions_.end()) return false;
+    out = it->second;
+    return !out.empty();
+}
+
 int DataStore::QuestTransitZone(int quest, int transit) const {
     auto it = questTransitZones_.find({quest, transit});
     return it == questTransitZones_.end() ? 0 : it->second;
@@ -648,6 +655,12 @@ bool DataStore::Load(const std::wstring& dataPath) {
                     ? zoneAliasIds_[prefix] : 0;
                 if (zoneAliasIds_.count(prefix)) continue;
                 questTransits_.push_back({qid, tid});
+            }
+            const std::regex failRe("<mission-step-fail\\s([^>]*?)/?>");
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), failRe);
+                 it != std::sregex_iterator(); ++it) {
+                std::string dec = Attr(it->str(), "quest-decision");
+                if (!dec.empty()) missionStepFailDecisions_[qid] = Utf8ToWide(dec);
             }
         }
         std::sort(questTransits_.begin(), questTransits_.end(),
