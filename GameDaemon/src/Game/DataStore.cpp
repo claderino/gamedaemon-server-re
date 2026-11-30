@@ -420,6 +420,47 @@ bool DataStore::Load(const std::wstring& dataPath) {
         });
     }
 
+    // --- DataManager.cpp,4318: quest transits whose zone alias does not resolve.
+    // Some quest shards carry trailing garbage after the alias; the original
+    // resolves the ASCII prefix, so match on that.
+    {
+        const std::regex transitRe("<transit\\s([^>]*?)/?>");
+        const std::regex firstQuestRe("<quest\\s[^>]*/?>");
+        fs::path questDir = fs::path(dataPath) / "quest";
+        for (const auto& entry : fs::directory_iterator(questDir, ec)) {
+            if (!entry.is_regular_file(ec)) continue;
+            std::string name = entry.path().filename().string();
+            if (name.compare(0, 10, "questdata.") != 0 ||
+                name.substr(name.size() - 4) != ".xml") continue;
+            std::ifstream in(entry.path(), std::ios::binary);
+            if (!in) continue;
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            std::smatch q;
+            if (!std::regex_search(xml, q, firstQuestRe)) continue;
+            int qid = atoi(Attr(q.str(), "id").c_str());
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), transitRe);
+                 it != std::sregex_iterator(); ++it) {
+                std::string tag = "<transit " + it->str(1) + ">";
+                std::string zone = Attr(tag, "zone");
+                if (zone.empty()) continue;
+                std::string prefix;
+                for (char ch : zone) {
+                    if (isalnum((unsigned char)ch) || ch == '_') prefix.push_back(ch);
+                    else break;
+                }
+                std::transform(prefix.begin(), prefix.end(), prefix.begin(), ::tolower);
+                if (zoneAliasIds_.count(prefix)) continue;
+                int tid = atoi(Attr(tag, "id").c_str());
+                questTransits_.push_back({qid, tid});
+            }
+        }
+        std::sort(questTransits_.begin(), questTransits_.end(),
+            [](const QuestTransitDiag& a, const QuestTransitDiag& b) {
+                if (a.quest != b.quest) return a.quest < b.quest;
+                return a.transit < b.transit;
+            });
+    }
+
     // --- GeoWorld.cpp,1876 "invalid env2spawn": env2 is resolved in the global
     // zoneenv2data tables, env2place in the zone-scoped placedata tables. Only
     // spawns belonging to loaded zones are checked, in zone/id order.

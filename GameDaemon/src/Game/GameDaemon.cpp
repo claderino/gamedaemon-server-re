@@ -442,6 +442,16 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iQuestTransit = 0;
+    auto emitQuestTransit = [&]() {
+        const auto& v = data_.QuestTransits();
+        if (iQuestTransit < v.size()) {
+            const gamed::DataStore::QuestTransitDiag& d = v[iQuestTransit++];
+            LOGPLAIN(0, L"DataManager.cpp", 4318,
+                     L"[DataManager], zone is not found, quest id:%d, transit id:%d, zone id:0",
+                     d.quest, d.transit);
+        }
+    };
     std::map<int, size_t> msgDupCursor;
     auto emitMessageDup = [&](const wchar_t* text) {
         int key = afterInt(text, L"key:");
@@ -645,6 +655,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 4318 && wcswcs(r.text, L"zone is not found")) {
+            emitQuestTransit();
             continue;
         }
         if ((r.line == 10569 || r.line == 10594) &&

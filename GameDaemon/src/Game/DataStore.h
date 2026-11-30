@@ -92,6 +92,8 @@ public:
     const std::vector<int>& RaidAttractionKeys() const { return raidAttractionKeys_; }
     struct MessageDupDiag { int key = 0, zoneIndex = 0, zoneId = 0; };
     const std::vector<MessageDupDiag>& MessageDups() const { return messageDups_; }
+    struct QuestTransitDiag { int quest = 0, transit = 0; };
+    const std::vector<QuestTransitDiag>& QuestTransits() const { return questTransits_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -121,6 +123,7 @@ private:
     std::vector<RaidStep> raidSteps_;
     std::vector<int> raidAttractionKeys_;
     std::vector<MessageDupDiag> messageDups_;
+    std::vector<QuestTransitDiag> questTransits_;
     std::map<std::string, int> zoneAliasIds_;
 };
 
