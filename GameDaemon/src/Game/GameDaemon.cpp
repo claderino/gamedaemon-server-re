@@ -442,6 +442,14 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitPhaseZone = [&](const wchar_t* text) {
+        int quest = afterInt(text, L"quest id:");
+        int transit = afterInt(text, L"transit id:");
+        int zone = data_.QuestTransitZone(quest, transit);
+        LOGPLAIN(0, L"DataManager.cpp", 4323,
+                 L"[DataManager], zone? phase zone?? ???? ????., quest id:%d, "
+                 L"transit id:%d, zone id:%d", quest, transit, zone);
+    };
     auto emitWeekStart = [&]() {
         const gamed::DataStore::WeekStart& w = data_.ChallengeWeekStart();
         LOGPLAIN(1, L"DataManager.cpp", 16713,
@@ -764,6 +772,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 4323 && wcswcs(r.text, L"phase zone")) {
+            emitPhaseZone(r.text);
             continue;
         }
         if (r.line == 16713 && wcswcs(r.text, L"week-start-date-time")) {
