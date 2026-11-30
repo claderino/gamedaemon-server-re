@@ -481,6 +481,22 @@ bool GameDaemon::initialize() {
                  L"quest:%d, mission:%d, caseindex:%d, fail-quest-decision:%s",
                  quest, mission, caseIndex, dec.c_str());
     };
+    size_t iInvalidQuestDiag = 0, iInvalidReentrance = 0;
+    auto emitInvalidDungeonQuest = [&]() {
+        const auto& v = data_.InvalidDungeonQuest();
+        if (iInvalidQuestDiag < v.size())
+            LOGPLAIN(0, L"DataManager.cpp", 11659,
+                     L"[dungeon data], invalid dungeon quest, dungeon must have a quest. "
+                     L"dungeon:%d", v[iInvalidQuestDiag++].zone);
+    };
+    auto emitInvalidReentrance = [&]() {
+        const auto& v = data_.InvalidReentrance();
+        if (iInvalidReentrance < v.size())
+            LOGPLAIN(0, L"DataManager.cpp", 11673,
+                     L"[zone data], invalid reentrance_pcspawn, dungeon(instant-party) "
+                     L"type must have reentrance_pcspawn. zone:%d reentrance_pcspawn:0",
+                     v[iInvalidReentrance++].zone);
+    };
     size_t iRespawnDiag = 0;
     auto emitRespawnDiag = [&]() {
         const auto& v = data_.RespawnDiags();
@@ -781,6 +797,14 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 11659 && wcswcs(r.text, L"invalid dungeon quest")) {
+            emitInvalidDungeonQuest();
+            continue;
+        }
+        if (r.line == 11673 && wcswcs(r.text, L"invalid reentrance_pcspawn")) {
+            emitInvalidReentrance();
             continue;
         }
         if (r.line == 5628 && wcswcs(r.text, L"mission-step-fail? quest-decision")) {

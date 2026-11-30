@@ -1035,6 +1035,81 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- DataManager.cpp,11659: dungeons whose quest reference does not resolve.
+    {
+        std::set<int> questIds;
+        fs::path questDir = fs::path(dataPath) / "quest";
+        for (const auto& e : fs::directory_iterator(questDir, ec)) {
+            if (!e.is_regular_file(ec)) continue;
+            std::string fn = e.path().filename().string();
+            if (fn.compare(0, 10, "questdata.") != 0 || fn.substr(fn.size() - 4) != ".xml") continue;
+            std::ifstream in(e.path(), std::ios::binary);
+            if (!in) continue;
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            std::smatch m;
+            if (std::regex_search(xml, m, std::regex("<quest\\s[^>]*\\bid=\"(\\d+)\"")))
+                questIds.insert(atoi(m[1].str().c_str()));
+        }
+        std::ifstream in(fs::path(dataPath) / "dungeondata.xml", std::ios::binary);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                 it != std::sregex_iterator(); ++it) {
+                const std::string line = it->str();
+                bool bad = false;
+                const std::regex refRe("dungeon-quest-[a-z0-9-]*=\"q_sub_(\\d+)\"", std::regex::icase);
+                for (auto ri = std::sregex_iterator(line.begin(), line.end(), refRe);
+                     ri != std::sregex_iterator(); ++ri)
+                    if (!questIds.count(atoi((*ri)[1].str().c_str()))) bad = true;
+                if (bad) {
+                    std::string needle = " id=\"";
+                    size_t p = line.find(needle);
+                    int did = (p == std::string::npos) ? 0 :
+                        atoi(line.c_str() + p + needle.size());
+                    invalidDungeonQuest_.push_back({did});
+                }
+            }
+        }
+    }
+    // --- DataManager.cpp,11673: instant dungeons with unresolvable reentrance pcspawn.
+    {
+        std::set<std::string> pcspawns;
+        fs::path zoneRoot = fs::path(dataPath) / "zone";
+        for (const auto& dir : fs::directory_iterator(zoneRoot, ec)) {
+            if (!dir.is_directory(ec)) continue;
+            for (const auto& f : fs::directory_iterator(dir.path(), ec)) {
+                std::string fn = f.path().filename().string();
+                if (fn.compare(0, 15, "zonepcspawndata") != 0 ||
+                    fn.substr(fn.size() - 4) != ".xml") continue;
+                std::ifstream in(f.path(), std::ios::binary);
+                if (!in) continue;
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                const std::regex pcAliasRe("alias=\"([^\"]+)\"");
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), pcAliasRe);
+                     it != std::sregex_iterator(); ++it) {
+                    std::string v = it->str(1);
+                    std::transform(v.begin(), v.end(), v.begin(), ::tolower);
+                    pcspawns.insert(v);
+                }
+            }
+        }
+        for (const auto& z : zoneDetails_) {
+            if (z.second.type2 != 3) continue;  // instant
+            // The alias is stored in a companion table; look it up from zonedata.
+            std::ifstream in(fs::path(dataPath) / "zone" /
+                (std::to_string(z.first) + "\\zonedata." + std::to_string(z.first) + ".xml"),
+                std::ios::binary);
+            if (!in) continue;
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            std::smatch rec;
+            if (!std::regex_search(xml, rec, recordRe)) continue;
+            std::string rp = Attr(rec.str(), "reentrance-pcspawn");
+            if (rp.empty()) continue;
+            std::transform(rp.begin(), rp.end(), rp.begin(), ::tolower);
+            if (!pcspawns.count(rp)) invalidReentrance_.push_back({z.first});
+        }
+    }
+
     // --- DataManager.cpp,16713: challenge week start date/time. The original
     // converts the XML local time (Romance Standard Time, UTC+1) to epoch.
     {
