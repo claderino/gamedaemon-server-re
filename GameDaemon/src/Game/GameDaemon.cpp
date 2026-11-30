@@ -442,6 +442,14 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iInvalidQuest = 0;
+    auto emitInvalidQuest = [&]() {
+        const auto& v = data_.InvalidQuestRange();
+        if (iInvalidQuest < v.size())
+            LOGPLAIN(0, L"DataManager.cpp", 4923,
+                     L"[DataManager], loadHiddenFieldFromQuest, invalid quest id range, quest:%d",
+                     v[iInvalidQuest++]);
+    };
     size_t iQuestTransit = 0;
     auto emitQuestTransit = [&]() {
         const auto& v = data_.QuestTransits();
@@ -655,6 +663,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 4923 && wcswcs(r.text, L"invalid quest id range")) {
+            emitInvalidQuest();
             continue;
         }
         if (r.line == 4318 && wcswcs(r.text, L"zone is not found")) {

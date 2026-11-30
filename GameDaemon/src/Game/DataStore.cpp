@@ -118,7 +118,7 @@ bool DataStore::Load(const std::wstring& dataPath) {
             return e == std::string::npos ? "" : tag.substr(p, e - p);
         };
         struct QuestAttrs {
-            std::string category, dungeon, resetBy, alias;
+            std::string category, dungeon, resetBy, alias, maxRepeat;
             int id = 0;
             bool retired = false;
         };
@@ -144,6 +144,7 @@ bool DataStore::Load(const std::wstring& dataPath) {
                 q.resetBy = questAttr(tag, "reset-by-acquire-time");
                 q.alias = questAttr(tag, "alias");
                 q.retired = questAttr(tag, "retired") == "y";
+                q.maxRepeat = questAttr(tag, "max-repeat");
                 if (q.id > 0 && !q.alias.empty()) {
                     quests.push_back(q);
                     questShards.emplace_back(q.id, xml);
@@ -174,8 +175,10 @@ bool DataStore::Load(const std::wstring& dataPath) {
             }
         }
 
-        std::vector<int> dungeonNotIncluded, resetByAcquireTime;
+        std::vector<int> dungeonNotIncluded, resetByAcquireTime, invalidRange;
         for (const QuestAttrs& q : quests) {
+            if (q.category == "attraction" && !q.maxRepeat.empty() && q.maxRepeat != "-1")
+                invalidRange.push_back(q.id);
             std::string lowerAlias = q.alias;
             std::transform(lowerAlias.begin(), lowerAlias.end(), lowerAlias.begin(), ::tolower);
             if (q.category == "dungeon" && !q.retired &&
@@ -189,6 +192,8 @@ bool DataStore::Load(const std::wstring& dataPath) {
         std::sort(resetByAcquireTime.begin(), resetByAcquireTime.end());
         questDungeonNotIncluded_ = std::move(dungeonNotIncluded);
         questResetByAcquireTime_ = std::move(resetByAcquireTime);
+        std::sort(invalidRange.begin(), invalidRange.end());
+        invalidQuestRange_ = std::move(invalidRange);
 
         // Case-level validations from the same shards:
         //   3621 "all objects are not npc in killed case" - the original's
