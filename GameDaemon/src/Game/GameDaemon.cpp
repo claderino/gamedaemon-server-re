@@ -442,6 +442,17 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitQuestDecision = [&](const wchar_t* text) {
+        int quest = afterInt(text, L"quest:");
+        int mission = afterInt(text, L"mission:");
+        int caseIndex = afterInt(text, L"caseindex:");
+        std::wstring decision;
+        if (!data_.GetQuestCaseDecision(quest, mission, caseIndex, decision)) return;
+        LOGPLAIN(0, L"DataManager.cpp", 4155,
+                 L"[datamanager], insertQuest, failed to find quest-decision, mission, "
+                 L"quest:%d, mission:%d, caseindex:%d,  quest-decision:%s",
+                 quest, mission, caseIndex, decision.c_str());
+    };
     auto emitAttraction = [&](const wchar_t* text, bool deprecated) {
         int zid = afterInt(text, L"geoZoneId:");
         gamed::DataStore::ZoneDetail d;
@@ -557,6 +568,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 4155 && wcswcs(r.text, L"failed to find quest-decision")) {
+            emitQuestDecision(r.text);
             continue;
         }
         if ((r.line == 11444 || r.line == 11438) &&

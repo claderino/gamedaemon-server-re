@@ -35,6 +35,17 @@ bool DataStore::GetZoneDetail(int id, ZoneDetail& out) const {
     return true;
 }
 
+bool DataStore::GetQuestCaseDecision(int quest, int mission, int caseIndex,
+                                     std::wstring& out) const {
+    auto it = questCaseDecisions_.find({quest, mission});
+    if (it == questCaseDecisions_.end() || it->second.empty()) return false;
+    const auto& v = it->second;
+    // A few quests number cases across mission-steps; if the slot's index is out
+    // of range, the mission has a single decision-bearing case.
+    out = (caseIndex >= 0 && (size_t)caseIndex < v.size()) ? v[caseIndex] : v.front();
+    return !out.empty();
+}
+
 bool DataStore::Load(const std::wstring& dataPath) {
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -215,6 +226,7 @@ bool DataStore::Load(const std::wstring& dataPath) {
                     std::string type = questAttr("<case " + tag + ">", "type");
                     std::string decision = questAttr("<case " + tag + ">", "quest-decision");
                     std::string failDecision = questAttr("<case " + tag + ">", "fail-quest-decision");
+                    questCaseDecisions_[{questId, missionId}].push_back(Utf8ToWide(decision));
                     if (!decision.empty() || !failDecision.empty()) {
                         std::string pb = questAttr("<case " + tag + ">", "party-broadcast");
                         if (pb == "y") {

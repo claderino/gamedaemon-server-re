@@ -68,6 +68,8 @@ public:
     struct ZoneDetail { std::wstring alias; int type2 = 0; std::wstring type2Str; };
     // Lookup by zone id from zone/<id>/zonedata.*.xml for attraction diagnostics.
     bool GetZoneDetail(int id, ZoneDetail& out) const;
+    // Quest-decision aliases by (quest, mission), in case order.
+    bool GetQuestCaseDecision(int quest, int mission, int caseIndex, std::wstring& out) const;
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -89,6 +91,7 @@ private:
     std::vector<CubeRecord> cubes_;
     std::vector<Env2SpawnDiag> env2SpawnDiags_;
     std::map<int, ZoneDetail> zoneDetails_;
+    std::map<std::pair<int, int>, std::vector<std::wstring>> questCaseDecisions_;
 };
 
 } // namespace gamed

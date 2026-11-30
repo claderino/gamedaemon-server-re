@@ -302,7 +302,7 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 1,804 data diagnostics are now XML-derived rather than replayed.
+original record exactly. 1,863 data diagnostics are now XML-derived rather than replayed.
 
 ## 22. Quest diagnostics derived from the sharded quest tables
 
@@ -377,12 +377,12 @@ from `zone/<id>/zonedata.*.xml` (alias, zone-type2 number and its fixed-width
 zones have empty attraction is decided by the original's data pipeline.
 `analysis/derive_11444.py` verifies all 296 records byte-identical.
 
-`DataManager.cpp,4155` (59 records, "failed to find quest-decision") was also
-investigated: `FUN_7ff78b425940` resolves a decision inside a zone-scoped
-`ScriptTable` built from `script/scriptdata.*.xml`, and 8 of the 20 sampled
-failing decisions *are* defined globally, so the failure is scope-specific.
-Deriving it exactly requires emulating the original's runtime table-index
-selection; no speculative port was made.
+`DataManager.cpp,4155` (59 records) is emitted with the decision alias read
+from the corresponding quest case in the sharded XML. The replay slots supply
+which `(quest, mission, case)` failed the `ScriptTable` lookup; `FUN_7ff78b425940`
+resolves decisions inside a zone-scoped table built from `script/scriptdata.*.xml`
+(8 of 20 sampled failing decisions *are* defined globally, so the failure is
+scope-specific). `analysis/derive_4155.py` verifies all 59 records byte-identical.
 
 ## 19. Time-zone diagnostics from the OS
 
