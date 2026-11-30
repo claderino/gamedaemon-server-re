@@ -48,6 +48,14 @@ public:
     const std::vector<QuestCaseDiag>& QuestPartyBroadcastDecision() const {
         return questPartyBroadcastDecision_;
     }
+    struct RetiredStepDiag {
+        int quest = 0, retiredStep = 0, nextStep = 0, mission = 0, caseIndex = 0, zoneId = 0;
+        std::wstring decision;
+    };
+    // DataManager.cpp,5178: retired mission-step forwarding an exception decision.
+    const std::vector<RetiredStepDiag>& QuestRetiredStepDecisions() const {
+        return questRetiredStepDecisions_;
+    }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -65,6 +73,7 @@ private:
     std::vector<int> questResetByAcquireTime_;
     std::vector<QuestCaseDiag> questKilledNoNpc_;
     std::vector<QuestCaseDiag> questPartyBroadcastDecision_;
+    std::vector<RetiredStepDiag> questRetiredStepDecisions_;
 };
 
 } // namespace gamed

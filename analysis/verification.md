@@ -302,7 +302,7 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 148 data diagnostics are now XML-derived rather than replayed.
+original record exactly. 154 data diagnostics are now XML-derived rather than replayed.
 
 ## 22. Quest diagnostics derived from the sharded quest tables
 
@@ -338,10 +338,31 @@ tables to decide whether a killed case has a valid victim:
 4189 : oracle 9, derived 9, MATCH=True
 ```
 
-Byte-for-byte comparison of all 39 emitted records (text **and order**) against
+A fifth family, `DataManager.cpp,5178` (6 records), is derived from retired
+mission-steps: the "next" step is the lowest non-retired id greater than the
+retired id (not file order), and zone ids come from `zone/<id>/zonedata.*.xml`.
+
+`analysis/derive_quest_diags.py` verifies all five families:
+
+```
+14633: oracle 14, derived 14, MATCH=True
+4889 : oracle 10, derived 10, MATCH=True
+3621 : oracle 6, derived 6, MATCH=True
+4189 : oracle 9, derived 9, MATCH=True
+5178 : oracle 6, derived 6, MATCH=True
+```
+
+Byte-for-byte comparison of all 45 emitted records (text **and order**) against
 the original startup log: `byte-identical: True`. Full no-peer startup differential
 shows no data-phase mismatches (remaining differences are config-key drift and
 peer connect ordering).
+
+`DataManager.cpp,4155` (59 records, "failed to find quest-decision") was also
+investigated: `FUN_7ff78b425940` resolves a decision inside a zone-scoped
+`ScriptTable` built from `script/scriptdata.*.xml`, and 8 of the 20 sampled
+failing decisions *are* defined globally, so the failure is scope-specific.
+Deriving it exactly requires emulating the original's runtime table-index
+selection; no speculative port was made.
 
 ## 19. Time-zone diagnostics from the OS
 

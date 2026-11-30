@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <fstream>
 #include <regex>
 #include <set>
@@ -248,6 +249,80 @@ bool DataStore::Load(const std::wstring& dataPath) {
         std::sort(partyBroadcast.begin(), partyBroadcast.end(), byCase);
         questKilledNoNpc_ = std::move(killedNoNpc);
         questPartyBroadcastDecision_ = std::move(partyBroadcast);
+
+        // DataManager.cpp,5178: for each retired mission-step, the original forwards
+        // the exception decision of the next (lowest id greater) non-retired step.
+        // "next" is by step id, not file order. Zone ids come from zone/<id>/zonedata.*.
+        std::map<std::string, int> zoneIds;
+        {
+            fs::path zoneRoot = fs::path(dataPath) / "zone";
+            for (const auto& dir : fs::directory_iterator(zoneRoot, ec)) {
+                if (!dir.is_directory(ec)) continue;
+                std::string dirName = dir.path().filename().string();
+                if (dirName.empty() || !std::all_of(dirName.begin(), dirName.end(), ::isdigit)) continue;
+                int zid = atoi(dirName.c_str());
+                for (const auto& file : fs::directory_iterator(dir.path(), ec)) {
+                    std::string fn = file.path().filename().string();
+                    if (fn.compare(0, 9, "zonedata.") != 0 ||
+                        fn.substr(fn.size() - 4) != ".xml") continue;
+                    std::ifstream in(file.path(), std::ios::binary);
+                    if (!in) continue;
+                    std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    const std::regex aliasRe("alias=\"([^\"]+)\"");
+                    for (auto it = std::sregex_iterator(xml.begin(), xml.end(), aliasRe);
+                         it != std::sregex_iterator(); ++it) zoneIds[lower(it->str(1))] = zid;
+                }
+            }
+        }
+        struct Step { int id; bool retired; std::string body; };
+        const std::regex stepRe("<mission-step\\s([^>]*)>([\\s\\S]*?)</mission-step>");
+        std::vector<RetiredStepDiag> retiredSteps;
+        for (const auto& shard : questShards) {
+            int questId = shard.first;
+            const std::string& xml = shard.second;
+            std::vector<Step> steps;
+            for (auto si = std::sregex_iterator(xml.begin(), xml.end(), stepRe);
+                 si != std::sregex_iterator(); ++si) {
+                std::string tag = "<mission-step " + (*si)[1].str() + ">";
+                int sid = atoi(questAttr(tag, "id").c_str());
+                if (sid > 0) steps.push_back({sid, questAttr(tag, "retired") == "y", (*si)[2].str()});
+            }
+            std::sort(steps.begin(), steps.end(), [](const Step& a, const Step& b) {
+                return a.id < b.id;
+            });
+            for (size_t i = 0; i < steps.size(); ++i) {
+                if (!steps[i].retired) continue;
+                const Step* next = nullptr;
+                for (const Step& s : steps) if (s.id > steps[i].id && !s.retired) { next = &s; break; }
+                if (!next) continue;
+                std::smatch mm;
+                if (!std::regex_search(next->body, mm, missionRe)) continue;
+                int mid = atoi(mm[1].str().c_str());
+                int caseIndex = 0;
+                for (auto ci = std::sregex_iterator(next->body.begin(), next->body.end(), caseRe);
+                     ci != std::sregex_iterator(); ++ci, ++caseIndex) {
+                    std::string tag = "<case " + (*ci)[1].str() + ">";
+                    std::string dec = questAttr(tag, "quest-decision");
+                    std::string obj = questAttr(tag, "object");
+                    if (dec.size() < 4 || dec.compare(dec.size() - 4, 4, "_exc") != 0 ||
+                        obj.compare(0, 5, "zone:") != 0) continue;
+                    auto zit = zoneIds.find(lower(obj.substr(5)));
+                    if (zit == zoneIds.end()) continue;
+                    RetiredStepDiag d;
+                    d.quest = questId; d.retiredStep = steps[i].id; d.nextStep = next->id;
+                    d.mission = mid; d.caseIndex = caseIndex; d.zoneId = zit->second;
+                    d.decision = Utf8ToWide(dec);
+                    retiredSteps.push_back(d);
+                }
+            }
+        }
+        std::sort(retiredSteps.begin(), retiredSteps.end(),
+            [](const RetiredStepDiag& a, const RetiredStepDiag& b) {
+                if (a.quest != b.quest) return a.quest < b.quest;
+                if (a.retiredStep != b.retiredStep) return a.retiredStep < b.retiredStep;
+                return a.nextStep < b.nextStep;
+            });
+        questRetiredStepDecisions_ = std::move(retiredSteps);
     }
 
     // --- the original's DifficultyNpcBrainCombatParametersTable reports one

@@ -10,6 +10,7 @@ Families:
   4889   non-dungeon quest with reset-by-acquire-time
   3621   killed case with no valid npc/env victim
   4189   party-broadcast case carrying a quest decision
+  5178   retired mission-step forwarding an exception decision
 """
 import re, os, glob
 
@@ -77,7 +78,42 @@ o4189 = set((int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4).strip
                                  r'caseindex:(\d+), quest-decision:([^,]*), fail-queset-decision:(\S*)',
                                  oracle))
 
+# 5178: retired mission-step -> next (lowest greater id) non-retired step's exc decision
+zone_ids = {}
+for p in glob.glob(os.path.join(SF, 'zone', '*', 'zonedata.*.xml')):
+    zid = re.search(r'zonedata\.(\d+)\.xml$', p)
+    if zid:
+        for a in re.findall(r'alias="([^"]+)"', open(p, encoding='utf-8', errors='replace').read()):
+            zone_ids[a.lower()] = int(zid.group(1))
+d5178 = set()
+for t in shards:
+    q = re.search(r'<quest\s[^>]*\bid="(\d+)"', t)
+    if not q: continue
+    qid = int(q.group(1))
+    steps = []
+    for ms in re.finditer(r'<mission-step\s([^>]*)>([\s\S]*?)</mission-step>', t, re.S):
+        a = dict(re.findall(r'([\w-]+)="([^"]*)"', ms.group(1)))
+        steps.append((int(a['id']), a.get('retired') == 'y', ms.group(2)))
+    for sid, retired, body in steps:
+        if not retired: continue
+        nxt = [(i, b) for i, r, b in sorted(steps) if i > sid and not r]
+        if not nxt: continue
+        nsid, nbody = nxt[0]
+        mm = re.search(r'<mission\s[^>]*\bid="(\d+)"', nbody)
+        if not mm: continue
+        mid = int(mm.group(1))
+        for ci, c in enumerate(re.findall(r'<case\s([^>]*?)/?>', nbody)):
+            a = dict(re.findall(r'([\w-]+)="([^"]*)"', c))
+            dec, obj = a.get('quest-decision', ''), a.get('object', '')
+            if not dec.endswith('_exc') or not obj.startswith('zone:'): continue
+            zid = zone_ids.get(obj[5:].lower())
+            if zid is not None: d5178.add((qid, sid, nsid, mid, ci, zid, dec))
+o5178 = set(tuple([int(x) for x in m[:6]] + [m[6]]) for m in re.findall(
+    r'DataManager\.cpp,5178,.*?quest:(\d+), retired mission-step:(\d+), '
+    r'next mission-step:(\d+), mission:(\d+), case:(\d+), zone:(\d+), decision:(\S+)', oracle))
+
 for name, o, d in [('14633', o14633, d14633), ('4889', o4889, d4889),
-                   ('3621', o3621, d3621), ('4189', o4189, d4189)]:
+                   ('3621', o3621, d3621), ('4189', o4189, d4189),
+                   ('5178', o5178, d5178)]:
     print('%s: oracle %d, derived %d, MATCH=%s' % (name, len(o), len(d), o == d))
     assert o == d, name

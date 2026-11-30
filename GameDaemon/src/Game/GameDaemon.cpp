@@ -441,6 +441,19 @@ bool GameDaemon::initialize() {
             }
         }
     };
+    size_t iQuestRetired = 0;
+    auto emitQuestRetired = [&]() {
+        const auto& v = data_.QuestRetiredStepDecisions();
+        if (iQuestRetired < v.size()) {
+            const gamed::DataStore::RetiredStepDiag& d = v[iQuestRetired++];
+            LOGPLAIN(1, L"DataManager.cpp", 5178,
+                     L"[Datamanager], loadHiddenFieldFromQuest, retired mission-step, "
+                     L"decision, quest:%d, retired mission-step:%d, next mission-step:%d, "
+                     L"mission:%d, case:%d, zone:%d, decision:%s",
+                     d.quest, d.retiredStep, d.nextStep, d.mission, d.caseIndex, d.zoneId,
+                     d.decision.c_str());
+        }
+    };
     auto emitQuestReset = [&]() {
         const auto& v = data_.QuestResetByAcquireTime();
         if (iQuestReset < v.size())
@@ -504,6 +517,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 5178 && wcswcs(r.text, L"retired mission-step, decision")) {
+            emitQuestRetired();
             continue;
         }
         if (r.line == 4889 && wcswcs(r.text, L"reset-by-acquire-time must be none type")) {
