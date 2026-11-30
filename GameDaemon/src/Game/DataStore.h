@@ -38,6 +38,16 @@ public:
     //  - non-dungeon quests with reset-by-acquire-time set
     const std::vector<int>& QuestDungeonNotIncluded() const { return questDungeonNotIncluded_; }
     const std::vector<int>& QuestResetByAcquireTime() const { return questResetByAcquireTime_; }
+    struct QuestCaseDiag {
+        int quest = 0, mission = 0, caseIndex = 0;
+        std::wstring decision, failDecision;
+    };
+    // DataManager.cpp,3621: killed case with no valid npc/env victim.
+    const std::vector<QuestCaseDiag>& QuestKilledNoNpc() const { return questKilledNoNpc_; }
+    // DataManager.cpp,4189: party-broadcast case carrying a quest decision.
+    const std::vector<QuestCaseDiag>& QuestPartyBroadcastDecision() const {
+        return questPartyBroadcastDecision_;
+    }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -53,6 +63,8 @@ private:
     int challengeWeekCount_ = 0;
     std::vector<int> questDungeonNotIncluded_;
     std::vector<int> questResetByAcquireTime_;
+    std::vector<QuestCaseDiag> questKilledNoNpc_;
+    std::vector<QuestCaseDiag> questPartyBroadcastDecision_;
 };
 
 } // namespace gamed

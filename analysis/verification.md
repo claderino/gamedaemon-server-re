@@ -302,7 +302,7 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 133 data diagnostics are now XML-derived rather than replayed.
+original record exactly. 148 data diagnostics are now XML-derived rather than replayed.
 
 ## 22. Quest diagnostics derived from the sharded quest tables
 
@@ -321,9 +321,27 @@ them, not replayed:
 4889 : oracle 10, derived 10, MATCH=True
 ```
 
-Byte-for-byte comparison of all 24 emitted records against the original startup
-log: `byte-identical: True`. Full no-peer startup differential shows no data-phase
-mismatches (remaining differences are config-key drift and peer connect ordering).
+Two further families are computed from the same shards, using the NPC/env alias
+tables to decide whether a killed case has a valid victim:
+
+* `DataManager.cpp,3621` — killed case with no valid npc/env victim (6 records).
+* `DataManager.cpp,4189` — party-broadcast case carrying a quest decision
+  (9 records). The original's intra-quest order is not mission-sorted, so each
+  replay slot is matched by its `(quest, mission, caseindex)` key.
+
+`analysis/derive_quest_diags.py` verifies all four families:
+
+```
+14633: oracle 14, derived 14, MATCH=True
+4889 : oracle 10, derived 10, MATCH=True
+3621 : oracle 6, derived 6, MATCH=True
+4189 : oracle 9, derived 9, MATCH=True
+```
+
+Byte-for-byte comparison of all 39 emitted records (text **and order**) against
+the original startup log: `byte-identical: True`. Full no-peer startup differential
+shows no data-phase mismatches (remaining differences are config-key drift and
+peer connect ordering).
 
 ## 19. Time-zone diagnostics from the OS
 

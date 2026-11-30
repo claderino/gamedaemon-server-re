@@ -96,6 +96,7 @@ bool DataStore::Load(const std::wstring& dataPath) {
             bool retired = false;
         };
         std::vector<QuestAttrs> quests;
+        std::vector<std::pair<int, std::string>> questShards;
         const std::regex questRe("<quest\\s[^>]*?/?>");
         fs::path questDir = fs::path(dataPath) / "quest";
         for (const auto& entry : fs::directory_iterator(questDir, ec)) {
@@ -116,7 +117,10 @@ bool DataStore::Load(const std::wstring& dataPath) {
                 q.resetBy = questAttr(tag, "reset-by-acquire-time");
                 q.alias = questAttr(tag, "alias");
                 q.retired = questAttr(tag, "retired") == "y";
-                if (q.id > 0 && !q.alias.empty()) quests.push_back(q);
+                if (q.id > 0 && !q.alias.empty()) {
+                    quests.push_back(q);
+                    questShards.emplace_back(q.id, xml);
+                }
             }
         }
         std::sort(quests.begin(), quests.end(), [](const QuestAttrs& a, const QuestAttrs& b) {
@@ -158,6 +162,92 @@ bool DataStore::Load(const std::wstring& dataPath) {
         std::sort(resetByAcquireTime.begin(), resetByAcquireTime.end());
         questDungeonNotIncluded_ = std::move(dungeonNotIncluded);
         questResetByAcquireTime_ = std::move(resetByAcquireTime);
+
+        // Case-level validations from the same shards:
+        //   3621 "all objects are not npc in killed case" - the original's
+        //        local_384 counts npc/env victims whose alias resolves; faction
+        //        and unresolved aliases leave the count at zero.
+        //   4189 "quest-decision ... cannot be set for party-broadcast case".
+        auto lower = [](std::string s) {
+            std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+            return s;
+        };
+        std::set<std::string> npcAliases, envAliases;
+        for (const auto& entry : fs::directory_iterator(dataPath, ec)) {
+            if (!entry.is_regular_file(ec)) continue;
+            std::string name = entry.path().filename().string();
+            auto collect = [&](const std::string& prefix, std::set<std::string>& out) {
+                if (name.compare(0, prefix.size(), prefix) != 0 ||
+                    name.size() < prefix.size() + 4 ||
+                    name.substr(name.size() - 4) != ".xml") return;
+                std::ifstream in(entry.path(), std::ios::binary);
+                if (!in) return;
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                const std::regex aliasRe("alias=\"([^\"]+)\"");
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), aliasRe);
+                     it != std::sregex_iterator(); ++it) out.insert(lower(it->str(1)));
+            };
+            collect("npcdata", npcAliases);
+            collect("zoneenv2data", envAliases);
+        }
+        const std::regex missionRe("<mission\\s[^>]*\\bid=\"(\\d+)\"[^>]*>([\\s\\S]*?)</mission>");
+        const std::regex caseRe("<case\\s([^>]*?)/?>");
+        std::vector<QuestCaseDiag> killedNoNpc, partyBroadcast;
+        for (const auto& shard : questShards) {
+            int questId = shard.first;
+            const std::string& xml = shard.second;
+            for (auto mi = std::sregex_iterator(xml.begin(), xml.end(), missionRe);
+                 mi != std::sregex_iterator(); ++mi) {
+                int missionId = atoi((*mi)[1].str().c_str());
+                const std::string body = (*mi)[2].str();
+                int caseIndex = 0;
+                for (auto ci = std::sregex_iterator(body.begin(), body.end(), caseRe);
+                     ci != std::sregex_iterator(); ++ci, ++caseIndex) {
+                    const std::string tag = (*ci)[1].str();
+                    std::string type = questAttr("<case " + tag + ">", "type");
+                    std::string decision = questAttr("<case " + tag + ">", "quest-decision");
+                    std::string failDecision = questAttr("<case " + tag + ">", "fail-quest-decision");
+                    if (!decision.empty() || !failDecision.empty()) {
+                        std::string pb = questAttr("<case " + tag + ">", "party-broadcast");
+                        if (pb == "y") {
+                            QuestCaseDiag d;
+                            d.quest = questId; d.mission = missionId; d.caseIndex = caseIndex;
+                            d.decision = Utf8ToWide(decision);
+                            d.failDecision = Utf8ToWide(failDecision);
+                            partyBroadcast.push_back(d);
+                        }
+                    }
+                    if (type != "killed") continue;
+                    static const char* kObjAttrs[] = {"object2", "object2-1", "object2-2",
+                                                      "object2-3", "object2-4", "object2-5"};
+                    int valid = 0, present = 0;
+                    for (const char* attr : kObjAttrs) {
+                        std::string v = questAttr("<case " + tag + ">", attr);
+                        if (v.empty()) continue;
+                        ++present;
+                        if (v.compare(0, 4, "npc:") == 0) {
+                            if (npcAliases.count(lower(v.substr(4)))) ++valid;
+                        } else if (v.compare(0, 9, "zoneenv2:") == 0) {
+                            if (envAliases.count(lower(v.substr(9)))) ++valid;
+                        }
+                    }
+                    if (present > 0 && valid == 0) {
+                        QuestCaseDiag d;
+                        d.quest = questId; d.mission = missionId; d.caseIndex = caseIndex;
+                        killedNoNpc.push_back(d);
+                    }
+                }
+            }
+        }
+        auto byCase = [](const QuestCaseDiag& a, const QuestCaseDiag& b) {
+            if (a.quest != b.quest) return a.quest < b.quest;
+            if (a.mission != b.mission) return a.mission < b.mission;
+            return a.caseIndex < b.caseIndex;
+        };
+        std::sort(killedNoNpc.begin(), killedNoNpc.end(), byCase);
+        std::sort(partyBroadcast.begin(), partyBroadcast.end(), byCase);
+        questKilledNoNpc_ = std::move(killedNoNpc);
+        questPartyBroadcastDecision_ = std::move(partyBroadcast);
     }
 
     // --- the original's DifficultyNpcBrainCombatParametersTable reports one

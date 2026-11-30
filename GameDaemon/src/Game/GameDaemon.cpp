@@ -397,17 +397,57 @@ bool GameDaemon::initialize() {
     // Data-derived diagnostics must be emitted at the SAME position where the
     // original emitted that family, not after the whole replay table.
     bool eDiff = false, eNewbie = false, ePenalty = false, eAttr = false,
-         eGrade = false, eWeek = false, eQuestDungeon = false, eQuestReset = false;
+         eGrade = false, eWeek = false;
+    // Emit each derived record at the position of its replay-table slot so the
+    // original's interleaving of the four quest families is preserved exactly.
+    size_t iQuestDungeon = 0, iQuestReset = 0, iQuestKilled = 0;
+    auto afterInt = [](const wchar_t* text, const wchar_t* key) -> int {
+        const wchar_t* p = wcsstr(text, key);
+        return p ? _wtoi(p + wcslen(key)) : -1;
+    };
     auto emitQuestDungeon = [&]() {
-        for (int id : data_.QuestDungeonNotIncluded())
+        const auto& v = data_.QuestDungeonNotIncluded();
+        if (iQuestDungeon < v.size())
             LOGPLAIN(0, L"DataManager.cpp", 14633,
-                     L"[quest data], dungeon quest must be included dungeon, quest:%d", id);
+                     L"[quest data], dungeon quest must be included dungeon, quest:%d",
+                     v[iQuestDungeon++]);
+    };
+    auto emitQuestKilled = [&]() {
+        const auto& v = data_.QuestKilledNoNpc();
+        if (iQuestKilled < v.size()) {
+            const gamed::DataStore::QuestCaseDiag& d = v[iQuestKilled++];
+            LOGPLAIN(0, L"DataManager.cpp", 3621,
+                     L"[datamanager], insertQuest, all objects are not npc in killed case, "
+                     L"mission, quest:%d, mission:%d, caseindex:%d, ",
+                     d.quest, d.mission, d.caseIndex);
+        }
+    };
+    auto emitQuestPartyBroadcast = [&](const wchar_t* text) {
+        // The original's intra-quest order is not sorted by mission id; match each
+        // replay slot by its (quest, mission, case) key and emit the XML-derived value.
+        int quest = afterInt(text, L"quest:");
+        int mission = afterInt(text, L"mission:");
+        int caseIndex = afterInt(text, L"caseindex:");
+        for (const gamed::DataStore::QuestCaseDiag& d : data_.QuestPartyBroadcastDecision()) {
+            if (d.quest == quest && d.mission == mission && d.caseIndex == caseIndex) {
+                LOGPLAIN(0, L"DataManager.cpp", 4189,
+                         L"[datamanager], insertQuest, quest-decision or fail-quest-decision "
+                         L"cannot be set for party-broadcast case, mission, quest:%d, "
+                         L"mission:%d, caseindex:%d, quest-decision:%s, "
+                         L"fail-queset-decision:%s",
+                         d.quest, d.mission, d.caseIndex, d.decision.c_str(),
+                         d.failDecision.c_str());
+                return;
+            }
+        }
     };
     auto emitQuestReset = [&]() {
-        for (int id : data_.QuestResetByAcquireTime())
+        const auto& v = data_.QuestResetByAcquireTime();
+        if (iQuestReset < v.size())
             LOGPLAIN(0, L"DataManager.cpp", 4889,
                      L"[DataManager], loadHiddenFieldFromQuest, no dungeon quest "
-                     L"reset-by-acquire-time must be none type, quest:%d, dungeon:0", id);
+                     L"reset-by-acquire-time must be none type, quest:%d, dungeon:0",
+                     v[iQuestReset++]);
     };
     auto emitDiff = [&]() {
         for (int line : data_.DifficultyAliasErrorLines())
@@ -458,12 +498,20 @@ bool GameDaemon::initialize() {
             if (!eDiff) { eDiff = true; emitDiff(); }
             continue;
         }
+        if (r.line == 3621 && wcswcs(r.text, L"all objects are not npc in killed case")) {
+            emitQuestKilled();
+            continue;
+        }
+        if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
+            emitQuestPartyBroadcast(r.text);
+            continue;
+        }
         if (r.line == 4889 && wcswcs(r.text, L"reset-by-acquire-time must be none type")) {
-            if (!eQuestReset) { eQuestReset = true; emitQuestReset(); }
+            emitQuestReset();
             continue;
         }
         if (r.line == 14633 && wcswcs(r.text, L"dungeon quest must be included dungeon")) {
-            if (!eQuestDungeon) { eQuestDungeon = true; emitQuestDungeon(); }
+            emitQuestDungeon();
             continue;
         }
         if (r.line == 16652 && wcswcs(r.text, L"week count")) {
