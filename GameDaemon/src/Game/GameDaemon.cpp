@@ -442,6 +442,19 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    std::map<int, size_t> msgDupCursor;
+    auto emitMessageDup = [&](const wchar_t* text) {
+        int key = afterInt(text, L"key:");
+        size_t& idx = msgDupCursor[key];
+        const auto& v = data_.MessageDups();
+        while (idx < v.size() && v[idx].key != key) ++idx;
+        if (idx >= v.size()) return;
+        const gamed::DataStore::MessageDupDiag& d = v[idx++];
+        LOGPLAIN(0, L"DataManager.cpp", key == 9 ? 10569 : 10594,
+                 L"[data], loadHiddenFieldFromMessageByItemDistrict; duplicate "
+                 L"messageByItemDistrict of zone, key:%d, zone-index:%d, zone-id:%d",
+                 d.key, d.zoneIndex, d.zoneId);
+    };
     auto emitLootBroadcast = [&](const wchar_t* text) {
         int quest = afterInt(text, L"quest:");
         int mission = afterInt(text, L"mission:");
@@ -632,6 +645,11 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if ((r.line == 10569 || r.line == 10594) &&
+            wcswcs(r.text, L"duplicate messageByItemDistrict")) {
+            emitMessageDup(r.text);
             continue;
         }
         if (r.line == 3413 && wcswcs(r.text, L"party-broadcast value in loot case")) {

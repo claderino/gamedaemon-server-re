@@ -759,6 +759,31 @@ bool DataStore::Load(const std::wstring& dataPath) {
         }
     }
 
+    // --- DataManager.cpp,10569/10594: duplicate zone ids in the message-by-item
+    // district table, reported in zone-index order with the record's id as key.
+    {
+        std::ifstream in(fs::path(dataPath) / "messagebyitemdistrictdata.xml", std::ios::binary);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            const std::regex zoneAttr("zone[0-9]+-([0-9]+)=\"([0-9]+)\"");
+            std::set<int> seen;
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                 it != std::sregex_iterator(); ++it) {
+                const std::string line = it->str();
+                int key = atoi(Attr(line, "id").c_str());
+                std::vector<std::pair<int, int>> zones;
+                for (auto zi = std::sregex_iterator(line.begin(), line.end(), zoneAttr);
+                     zi != std::sregex_iterator(); ++zi)
+                    zones.push_back({atoi((*zi)[1].str().c_str()), atoi((*zi)[2].str().c_str())});
+                std::sort(zones.begin(), zones.end());
+                for (const auto& z : zones) {
+                    if (seen.count(z.second)) messageDups_.push_back({key, z.first, z.second});
+                    else seen.insert(z.second);
+                }
+            }
+        }
+    }
+
     // --- name filter (banned-word filter input) ---
     nameFilterPath_ = dataPath + L"BnSFilterName.txt";
     std::ifstream nf(nameFilterPath_, std::ios::binary);

@@ -90,6 +90,8 @@ public:
     };
     const std::vector<RaidStep>& RaidSteps() const { return raidSteps_; }
     const std::vector<int>& RaidAttractionKeys() const { return raidAttractionKeys_; }
+    struct MessageDupDiag { int key = 0, zoneIndex = 0, zoneId = 0; };
+    const std::vector<MessageDupDiag>& MessageDups() const { return messageDups_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -118,6 +120,7 @@ private:
     std::vector<RatingScoreGroup> ratingScoreGroups_;
     std::vector<RaidStep> raidSteps_;
     std::vector<int> raidAttractionKeys_;
+    std::vector<MessageDupDiag> messageDups_;
     std::map<std::string, int> zoneAliasIds_;
 };
 
