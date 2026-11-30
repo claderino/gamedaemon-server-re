@@ -442,6 +442,17 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitWeekStart = [&]() {
+        const gamed::DataStore::WeekStart& w = data_.ChallengeWeekStart();
+        LOGPLAIN(1, L"DataManager.cpp", 16713,
+                 L"[data], validateChallengeList, set week-start-date-time, time:%lld(%s\n)",
+                 w.epoch, w.formatted.c_str());
+    };
+    auto emitMainFactions = [&]() {
+        LOGPLAIN(1, L"DataManager.cpp", 18420,
+                 L"[faction data], constructMainFactionId, main-faction count:%d",
+                 data_.MainFactionCount());
+    };
     auto emitFailDecision = [&](const wchar_t* text) {
         int quest = afterInt(text, L"quest:");
         int mission = afterInt(text, L"mission:");
@@ -753,6 +764,14 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 16713 && wcswcs(r.text, L"week-start-date-time")) {
+            emitWeekStart();
+            continue;
+        }
+        if (r.line == 18420 && wcswcs(r.text, L"main-faction count")) {
+            emitMainFactions();
             continue;
         }
         if (r.line == 4178 && wcswcs(r.text, L"failed to find fail-quest-decision")) {

@@ -101,6 +101,9 @@ public:
     struct SimpleZoneDiag { int zone = 0; };
     const std::vector<SimpleZoneDiag>& PersistentZeroChannel() const { return persistentZeroChannel_; }
     const std::vector<SimpleZoneDiag>& RespawnDiags() const { return respawnDiags_; }
+    struct WeekStart { long long epoch = 0; std::wstring formatted; };
+    const WeekStart& ChallengeWeekStart() const { return challengeWeekStart_; }
+    int MainFactionCount() const { return mainFactionCount_; }
     bool IsValidEnv2Alias(const std::wstring& alias) const;
     struct ConvoyDiag { int quest = 0, step = 0, caseIndex = 0; bool failed = false; };
     const std::vector<ConvoyDiag>& ConvoyDiags() const { return convoyDiags_; }
@@ -142,6 +145,8 @@ private:
     std::vector<int> invalidQuestRange_;
     std::vector<SimpleZoneDiag> persistentZeroChannel_;
     std::vector<SimpleZoneDiag> respawnDiags_;
+    WeekStart challengeWeekStart_;
+    int mainFactionCount_ = 0;
     std::set<std::string> env2Aliases_;
     std::vector<ConvoyDiag> convoyDiags_;
     std::vector<IdPairDiag> dungeonInvalidZoneType_;

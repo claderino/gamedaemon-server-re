@@ -1,6 +1,7 @@
 #include "DataStore.h"
 
 #include <algorithm>
+#include <ctime>
 #include <filesystem>
 #include <map>
 #include <fstream>
@@ -1010,6 +1011,42 @@ bool DataStore::Load(const std::wstring& dataPath) {
                     if (seen.count(z.second)) messageDups_.push_back({key, z.first, z.second});
                     else seen.insert(z.second);
                 }
+            }
+        }
+    }
+
+    // --- DataManager.cpp,16713: challenge week start date/time. The original
+    // converts the XML local time (Romance Standard Time, UTC+1) to epoch.
+    {
+        std::ifstream in(fs::path(dataPath) / "challengelistdata.xml", std::ios::binary);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            std::smatch m;
+            if (std::regex_search(xml, m, std::regex("week-start-date-time=\"([^\"]+)\""))) {
+                std::string s = m[1].str();
+                std::tm tm = {};
+                if (sscanf_s(s.c_str(), "%d-%d-%d %d:%d:%d", &tm.tm_year, &tm.tm_mon,
+                             &tm.tm_mday, &tm.tm_hour, &tm.tm_min, &tm.tm_sec) == 6) {
+                    tm.tm_year -= 1900; tm.tm_mon -= 1;
+                    challengeWeekStart_.epoch = (long long)_mkgmtime(&tm) - 3600;
+                    char buf[128] = {};
+                    strftime(buf, sizeof(buf), "%a %b %d %H:%M:%S %Y", &tm);
+                    challengeWeekStart_.formatted = Utf8ToWide(buf);
+                }
+            }
+        }
+    }
+    // --- DataManager.cpp,18420: number of main factions.
+    {
+        std::ifstream in(fs::path(dataPath) / "factiondata.xml", std::ios::binary);
+        if (in) {
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                 it != std::sregex_iterator(); ++it) {
+                const std::string line = it->str();
+                if (line.find("main-faction=\"y\"") != std::string::npos ||
+                    line.find("faction-type=\"main\"") != std::string::npos)
+                    ++mainFactionCount_;
             }
         }
     }
