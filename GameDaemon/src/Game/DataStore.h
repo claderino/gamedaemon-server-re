@@ -56,6 +56,11 @@ public:
     const std::vector<RetiredStepDiag>& QuestRetiredStepDecisions() const {
         return questRetiredStepDecisions_;
     }
+    struct CubeRecord {
+        int zoneId = 0, type2 = 0, xSize = 1, ySize = 1, count = 1;
+    };
+    // GeoWorld.cpp,2502: construct cube, derived from each zone's sector bounds.
+    const std::vector<CubeRecord>& Cubes() const { return cubes_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -74,6 +79,7 @@ private:
     std::vector<QuestCaseDiag> questKilledNoNpc_;
     std::vector<QuestCaseDiag> questPartyBroadcastDecision_;
     std::vector<RetiredStepDiag> questRetiredStepDecisions_;
+    std::vector<CubeRecord> cubes_;
 };
 
 } // namespace gamed

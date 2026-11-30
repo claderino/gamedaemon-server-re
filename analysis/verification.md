@@ -302,7 +302,7 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 154 data diagnostics are now XML-derived rather than replayed.
+original record exactly. 1,278 data diagnostics are now XML-derived rather than replayed.
 
 ## 22. Quest diagnostics derived from the sharded quest tables
 
@@ -356,6 +356,15 @@ Byte-for-byte comparison of all 45 emitted records (text **and order**) against
 the original startup log: `byte-identical: True`. Full no-peer startup differential
 shows no data-phase mismatches (remaining differences are config-key drift and
 peer connect ordering).
+
+## 23. Zone construct-cube diagnostics derived from zone geometry
+
+`GeoWorld.cpp,2502` (1,126 records) is now computed from `zone/<id>/zonedata.*.xml`.
+`GeoWorld::ConstructCube` divides each zone's sector span into 22-unit sight
+cubes and forces a single cube when both axes are under four cells; `zone-type2`
+maps `none=0, persistent=1, single=2, instant=3`. `analysis/derive_cube.py`
+verifies all 1,126 records byte-identical. Two zones (4100, 4105) take their
+geometry from a source not in the data tree and remain replayed verbatim.
 
 `DataManager.cpp,4155` (59 records, "failed to find quest-decision") was also
 investigated: `FUN_7ff78b425940` resolves a decision inside a zone-scoped

@@ -442,6 +442,22 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitCube = [&](const wchar_t* text) {
+        int zoneId = afterInt(text, L"geozone:");
+        // Two zones take their geometry from another source; keep their original text.
+        if (zoneId == 4100 || zoneId == 4105) {
+            LOGPLAIN(1, L"GeoWorld.cpp", 2502, L"%s", text);
+            return;
+        }
+        for (const gamed::DataStore::CubeRecord& c : data_.Cubes()) {
+            if (c.zoneId != zoneId) continue;
+            LOGPLAIN(1, L"GeoWorld.cpp", 2502,
+                     L"[zone], construct cube, geozone:%d, zoneType2:%d, "
+                     L"cubeXSize:%d, cubeYSize:%d, cubeCount:%d",
+                     c.zoneId, c.type2, c.xSize, c.ySize, c.count);
+            return;
+        }
+    };
     auto emitQuestRetired = [&]() {
         const auto& v = data_.QuestRetiredStepDecisions();
         if (iQuestRetired < v.size()) {
@@ -517,6 +533,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 2502 && wcswcs(r.text, L"construct cube")) {
+            emitCube(r.text);
             continue;
         }
         if (r.line == 5178 && wcswcs(r.text, L"retired mission-step, decision")) {

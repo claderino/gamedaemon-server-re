@@ -325,6 +325,49 @@ bool DataStore::Load(const std::wstring& dataPath) {
         questRetiredStepDecisions_ = std::move(retiredSteps);
     }
 
+    // --- GeoWorld.cpp,2502 "construct cube": derived from each zone's sector
+    // bounds. The original divides the span into 22-unit sight cubes and forces
+    // a single cube when both axes are below four cells.
+    {
+        fs::path zoneRoot = fs::path(dataPath) / "zone";
+        for (const auto& dir : fs::directory_iterator(zoneRoot, ec)) {
+            if (!dir.is_directory(ec)) continue;
+            std::string dirName = dir.path().filename().string();
+            if (dirName.empty() || !std::all_of(dirName.begin(), dirName.end(), ::isdigit)) continue;
+            for (const auto& file : fs::directory_iterator(dir.path(), ec)) {
+                std::string fn = file.path().filename().string();
+                if (fn.compare(0, 9, "zonedata.") != 0 || fn.substr(fn.size() - 4) != ".xml") continue;
+                std::ifstream in(file.path(), std::ios::binary);
+                if (!in) continue;
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                std::smatch rec;
+                if (!std::regex_search(xml, rec, recordRe)) continue;
+                const std::string& line = rec.str();
+                int nx = 1, ny = 1;
+                if (Attr(line, "sight-cube") == "y") {
+                    auto span = [](const std::string& l, const char* lo, const char* hi) -> int {
+                        return atoi(Attr(l, hi).c_str()) - atoi(Attr(l, lo).c_str());
+                    };
+                    int xs = span(line, "sector-xmin", "sector-xmax");
+                    int ys = span(line, "sector-ymin", "sector-ymax");
+                    auto cells = [](int s) { return (s + 23) / 22; };
+                    nx = cells(xs); ny = cells(ys);
+                    if (nx < 4 && ny < 4) nx = ny = 1;
+                }
+                const std::string ty = Attr(line, "zone-type2");
+                CubeRecord c;
+                c.zoneId = atoi(dirName.c_str());
+                c.type2 = ty == "none" ? 0 : ty == "persistent" ? 1 :
+                          ty == "single" ? 2 : ty == "instant" ? 3 : 0;
+                c.xSize = nx; c.ySize = ny; c.count = nx * ny;
+                cubes_.push_back(c);
+            }
+        }
+        std::sort(cubes_.begin(), cubes_.end(), [](const CubeRecord& a, const CubeRecord& b) {
+            return a.zoneId < b.zoneId;
+        });
+    }
+
     // --- the original's DifficultyNpcBrainCombatParametersTable reports one
     // "failed to read alias" record per <record> with no alias attribute, using the
     // source line number directly. Derive these from the real XML instead of replaying.

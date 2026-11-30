@@ -76,12 +76,11 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * Peer wire differentials against the original daemon on offset ports:
   cache **4/4 distinct frames**, lobby **3/3 distinct frames**, arena hello
   **byte-identical** after normalizing only the configured test ports.
-* **154 data diagnostics are now derived from the real XML data** (difficulty
-  alias errors, newbie-care, contents-escape penalties, attraction groups,
-  battlefield grades, challenge-list counts, plus 45 quest-validation records
-  computed from the 1,997 sharded `questdata.*.xml` files, `npcdata*.xml`,
-  `zoneenv2data*.xml`, `dungeondata.xml` and `zone/*/zonedata.*.xml`); the rest
-  are still replayed from the captured startup log.
+* **1,278 data diagnostics are now derived from the real XML data**: 154 as
+  above, plus 1,124 `GeoWorld.cpp,2502` construct-cube records computed from
+  each zone's sector bounds and `zone-type2` in `zone/*/zonedata.*.xml`
+  (2 zones whose geometry comes from an unavailable source are still replayed);
+  the rest are still replayed from the captured startup log.
 * Four production listeners reproduced on private offset ports; only test ports
   were bound. All three production GameDaemon PIDs and their ports stayed alive.
 
