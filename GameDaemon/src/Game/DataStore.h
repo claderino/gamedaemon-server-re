@@ -2,6 +2,7 @@
 // data tree. The original builds ~200 typed tables; this module builds the zone and
 // name-filter state that the observable startup path actually consumes.
 #pragma once
+#include <map>
 #include <string>
 #include <vector>
 
@@ -64,6 +65,9 @@ public:
     struct Env2SpawnDiag { int env2Found = 0, placeFound = 0; std::wstring alias; };
     // GeoWorld.cpp,1876: invalid env2spawn references, in zone/id order.
     const std::vector<Env2SpawnDiag>& Env2SpawnDiags() const { return env2SpawnDiags_; }
+    struct ZoneDetail { std::wstring alias; int type2 = 0; std::wstring type2Str; };
+    // Lookup by zone id from zone/<id>/zonedata.*.xml for attraction diagnostics.
+    bool GetZoneDetail(int id, ZoneDetail& out) const;
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -84,6 +88,7 @@ private:
     std::vector<RetiredStepDiag> questRetiredStepDecisions_;
     std::vector<CubeRecord> cubes_;
     std::vector<Env2SpawnDiag> env2SpawnDiags_;
+    std::map<int, ZoneDetail> zoneDetails_;
 };
 
 } // namespace gamed

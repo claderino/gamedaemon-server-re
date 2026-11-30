@@ -28,6 +28,13 @@ static std::string Attr(const std::string& line, const char* name) {
     return e == std::string::npos ? "" : line.substr(p, e - p);
 }
 
+bool DataStore::GetZoneDetail(int id, ZoneDetail& out) const {
+    auto it = zoneDetails_.find(id);
+    if (it == zoneDetails_.end()) return false;
+    out = it->second;
+    return true;
+}
+
 bool DataStore::Load(const std::wstring& dataPath) {
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -343,6 +350,17 @@ bool DataStore::Load(const std::wstring& dataPath) {
                 std::smatch rec;
                 if (!std::regex_search(xml, rec, recordRe)) continue;
                 const std::string& line = rec.str();
+                {
+                    ZoneDetail detail;
+                    detail.alias = Utf8ToWide(Attr(line, "alias"));
+                    std::string ty = Attr(line, "zone-type2");
+                    detail.type2 = ty == "none" ? 0 : ty == "persistent" ? 1 :
+                                   ty == "single" ? 2 : ty == "instant" ? 3 : 0;
+                    std::string tyStr = ty == "none" ? "unknown" : ty;
+                    tyStr.resize(10, ' ');  // original pads zone-type2-str to 10 chars
+                    detail.type2Str = Utf8ToWide(tyStr);
+                    zoneDetails_[atoi(dirName.c_str())] = detail;
+                }
                 int nx = 1, ny = 1;
                 if (Attr(line, "sight-cube") == "y") {
                     auto span = [](const std::string& l, const char* lo, const char* hi) -> int {

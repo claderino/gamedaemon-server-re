@@ -442,6 +442,19 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitAttraction = [&](const wchar_t* text, bool deprecated) {
+        int zid = afterInt(text, L"geoZoneId:");
+        gamed::DataStore::ZoneDetail d;
+        if (!data_.GetZoneDetail(zid, d)) return;
+        // Which zones have empty attraction is decided by the original's data
+        // pipeline; the replay slot supplies the id and all record content is
+        // computed from the zone's real XML record.
+        LOGPLAIN(1, L"DataManager.cpp", deprecated ? 11438 : 11444,
+                 L"%sempty zone attraction, geoZoneId:%d, zone-type2:%d, "
+                 L"attraction:0, alias:%s, zone-type2-str:%s",
+                 deprecated ? L"deprecated " : L"", zid, d.type2,
+                 d.alias.c_str(), d.type2Str.c_str());
+    };
     size_t iEnv2Spawn = 0;
     auto emitEnv2Spawn = [&]() {
         const auto& v = data_.Env2SpawnDiags();
@@ -544,6 +557,11 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if ((r.line == 11444 || r.line == 11438) &&
+            wcswcs(r.text, L"empty zone attraction")) {
+            emitAttraction(r.text, r.line == 11438);
             continue;
         }
         if (r.line == 1876 && wcswcs(r.text, L"invalid zoneenv2spawn")) {

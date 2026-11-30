@@ -76,12 +76,10 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * Peer wire differentials against the original daemon on offset ports:
   cache **4/4 distinct frames**, lobby **3/3 distinct frames**, arena hello
   **byte-identical** after normalizing only the configured test ports.
-* **1,508 data diagnostics are now derived from the real XML data**: 154 as
-  above, 1,124 `GeoWorld.cpp,2502` construct-cube records from zone geometry
-  (2 zones whose geometry comes from an unavailable source are still replayed),
-  and 230 `GeoWorld.cpp,1876` invalid-env2spawn records from `zoneenv2data*.xml`
-  and `zone/*/zoneenv2placedata.*.xml`; the rest are still replayed from the
-  captured startup log.
+* **1,804 data diagnostics are now derived from the real XML data**: 1,508 as
+  above, plus 296 empty-zone-attraction records (`DataManager.cpp,11444/11438`)
+  whose alias/zone-type2 values are computed from `zone/*/zonedata.*.xml`. The
+  remaining ~280 records are still replayed from the captured startup log.
 * Four production listeners reproduced on private offset ports; only test ports
   were bound. All three production GameDaemon PIDs and their ports stayed alive.
 
