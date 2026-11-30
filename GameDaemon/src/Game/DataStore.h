@@ -65,11 +65,18 @@ public:
     struct Env2SpawnDiag { int env2Found = 0, placeFound = 0; std::wstring alias; };
     // GeoWorld.cpp,1876: invalid env2spawn references, in zone/id order.
     const std::vector<Env2SpawnDiag>& Env2SpawnDiags() const { return env2SpawnDiags_; }
-    struct ZoneDetail { std::wstring alias; int type2 = 0; std::wstring type2Str; };
+    struct ZoneDetail {
+        std::wstring alias; int type2 = 0; std::wstring type2Str;
+        int xmin = 0, xmax = 0, ymin = 0, ymax = 0;  // sector bounds * 64, max exclusive
+    };
     // Lookup by zone id from zone/<id>/zonedata.*.xml for attraction diagnostics.
     bool GetZoneDetail(int id, ZoneDetail& out) const;
     // Quest-decision aliases by (quest, mission), in case order.
     bool GetQuestCaseDecision(int quest, int mission, int caseIndex, std::wstring& out) const;
+    struct ZonePositionDiag {
+        int zone = 0, envId = 0, xmin = 0, ymin = 0, xmax = 0, ymax = 0;
+    };
+    const std::vector<ZonePositionDiag>& ZonePositionDiags() const { return zonePositionDiags_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -92,6 +99,7 @@ private:
     std::vector<Env2SpawnDiag> env2SpawnDiags_;
     std::map<int, ZoneDetail> zoneDetails_;
     std::map<std::pair<int, int>, std::vector<std::wstring>> questCaseDecisions_;
+    std::vector<ZonePositionDiag> zonePositionDiags_;
 };
 
 } // namespace gamed

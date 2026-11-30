@@ -442,6 +442,17 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iZonePos = 0;
+    auto emitZonePosition = [&]() {
+        const auto& v = data_.ZonePositionDiags();
+        if (iZonePos < v.size()) {
+            const gamed::DataStore::ZonePositionDiag& d = v[iZonePos++];
+            LOGPLAIN(0, L"DataManager.cpp", 11911,
+                     L"Manager::validateGeoZone() zone %d Env id (%d) position is out of "
+                     L"range(zone.x/y min max [%d,%d]-[%d,%d]",
+                     d.zone, d.envId, d.xmin, d.ymin, d.xmax, d.ymax);
+        }
+    };
     auto emitQuestDecision = [&](const wchar_t* text) {
         int quest = afterInt(text, L"quest:");
         int mission = afterInt(text, L"mission:");
@@ -568,6 +579,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 11911 && wcswcs(r.text, L"position is out of range")) {
+            emitZonePosition();
             continue;
         }
         if (r.line == 4155 && wcswcs(r.text, L"failed to find quest-decision")) {

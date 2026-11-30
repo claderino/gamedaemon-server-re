@@ -371,6 +371,10 @@ bool DataStore::Load(const std::wstring& dataPath) {
                     std::string tyStr = ty == "none" ? "unknown" : ty;
                     tyStr.resize(10, ' ');  // original pads zone-type2-str to 10 chars
                     detail.type2Str = Utf8ToWide(tyStr);
+                    detail.xmin = atoi(Attr(line, "sector-xmin").c_str()) * 64;
+                    detail.xmax = (atoi(Attr(line, "sector-xmax").c_str()) + 1) * 64;
+                    detail.ymin = atoi(Attr(line, "sector-ymin").c_str()) * 64;
+                    detail.ymax = (atoi(Attr(line, "sector-ymax").c_str()) + 1) * 64;
                     zoneDetails_[atoi(dirName.c_str())] = detail;
                 }
                 int nx = 1, ny = 1;
@@ -402,7 +406,12 @@ bool DataStore::Load(const std::wstring& dataPath) {
     // zoneenv2data tables, env2place in the zone-scoped placedata tables. Only
     // spawns belonging to loaded zones are checked, in zone/id order.
     {
+        auto lowerEnv = [](std::string s) {
+            std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+            return s;
+        };
         std::set<std::string> env2Aliases, placeAliases;
+        std::map<std::string, std::pair<int, int>> placePositions;
         for (const char* name : {"zoneenv2data.xml", "zoneenv2data(nation).xml"}) {
             std::ifstream in(fs::path(dataPath) / name, std::ios::binary);
             if (!in) continue;
@@ -432,6 +441,17 @@ bool DataStore::Load(const std::wstring& dataPath) {
                         std::string v = it->str(1);
                         std::transform(v.begin(), v.end(), v.begin(), ::tolower);
                         placeAliases.insert(v);
+                    }
+                    const std::regex recRe("<record\\b[^>]*/?>");
+                    for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recRe);
+                         it != std::sregex_iterator(); ++it) {
+                        std::string alias = Attr(it->str(), "alias");
+                        std::string point = Attr(it->str(), "action-point");
+                        if (alias.empty() || point.empty()) continue;
+                        std::stringstream ss(point);
+                        std::vector<int> nums; std::string tok;
+                        while (std::getline(ss, tok, ',')) nums.push_back(atoi(tok.c_str()));
+                        if (nums.size() >= 2) placePositions[lowerEnv(alias)] = {nums[0], nums[1]};
                     }
                 }
             }
@@ -478,6 +498,28 @@ bool DataStore::Load(const std::wstring& dataPath) {
         });
         for (const Derived& d : derived)
             env2SpawnDiags_.push_back({d.e2, d.ep, d.alias});
+
+        // DataManager.cpp,11911: each spawn's resolved env2place position must
+        // lie inside the zone's sector bounds (scaled by 64, max exclusive).
+        struct PosDiag { int zone, id, xmin, ymin, xmax, ymax; };
+        std::vector<PosDiag> posDiags;
+        for (const Spawn& s : spawns) {
+            auto pit = placePositions.find(lowerEnv(s.place));
+            if (pit == placePositions.end()) continue;
+            int x = pit->second.first, y = pit->second.second;
+            if (x == 0 && y == 0) continue;
+            auto zit = zoneDetails_.find(s.zone);
+            if (zit == zoneDetails_.end()) continue;
+            const ZoneDetail& z = zit->second;
+            if (x < z.xmin || x >= z.xmax || y < z.ymin || y >= z.ymax)
+                posDiags.push_back({s.zone, s.id, z.xmin, z.ymin, z.xmax, z.ymax});
+        }
+        std::sort(posDiags.begin(), posDiags.end(), [](const PosDiag& a, const PosDiag& b) {
+            if (a.zone != b.zone) return a.zone < b.zone;
+            return a.id < b.id;
+        });
+        for (const PosDiag& d : posDiags)
+            zonePositionDiags_.push_back({d.zone, d.id, d.xmin, d.ymin, d.xmax, d.ymax});
     }
 
     // --- the original's DifficultyNpcBrainCombatParametersTable reports one
