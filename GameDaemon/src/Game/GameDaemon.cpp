@@ -442,6 +442,24 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iConvoyArrived = 0, iConvoyFailed = 0;
+    auto emitConvoy = [&](bool failed) {
+        const auto& v = data_.ConvoyDiags();
+        size_t& idx = failed ? iConvoyFailed : iConvoyArrived;
+        while (idx < v.size() && v[idx].failed != failed) ++idx;
+        if (idx >= v.size()) return;
+        const gamed::DataStore::ConvoyDiag& d = v[idx++];
+        if (failed)
+            LOGPLAIN(0, L"DataManager.cpp", 3780,
+                     L"[datamanager], insertQuest, object is not zone in convoy-failed case, "
+                     L"mission-step-fail, quest:%d, mission-step:%d, caseindex:%d, ",
+                     d.quest, d.step, d.caseIndex);
+        else
+            LOGPLAIN(0, L"DataManager.cpp", 3757,
+                     L"[datamanager], insertQuest, object is not zone in convoy-arrived case, "
+                     L"mission, quest:%d, mission:%d, caseindex:%d, ",
+                     d.quest, d.step, d.caseIndex);
+    };
     size_t iZeroChannel = 0;
     auto emitZeroChannel = [&]() {
         const auto& v = data_.PersistentZeroChannel();
@@ -688,6 +706,14 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 3757 && wcswcs(r.text, L"convoy-arrived case")) {
+            emitConvoy(false);
+            continue;
+        }
+        if (r.line == 3780 && wcswcs(r.text, L"convoy-failed case")) {
+            emitConvoy(true);
             continue;
         }
         if (r.line == 11685 && wcswcs(r.text, L"max channel MUST be great than 0")) {

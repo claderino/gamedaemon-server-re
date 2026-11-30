@@ -302,7 +302,7 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 1,964 data diagnostics are now XML-derived rather than replayed.
+original record exactly. 1,971 data diagnostics are now XML-derived rather than replayed.
 
 ## 22. Quest diagnostics derived from the sharded quest tables
 
@@ -376,6 +376,12 @@ from `zone/<id>/zonedata.*.xml` (alias, zone-type2 number and its fixed-width
 10-character string). The replay slots supply only the zone ids, since which
 zones have empty attraction is decided by the original's data pipeline.
 `analysis/derive_11444.py` verifies all 296 records byte-identical.
+
+`DataManager.cpp,3757` (4) and `3780` (3) are derived from quest cases whose
+object is not a zone (`convoy-arrived` in `<mission>`, `convoy-failed` in
+`<mission-step-fail>`); `analysis/derive_convoy.py` verifies all 7 records.
+A dangling-iterator bug in the C++ parser (iterators over two different
+temporary strings) was found and fixed during verification.
 
 `DataManager.cpp,11685` (2) and `4031` (2) are derived from persistent zones with
 `max-channel=0` and quest cases referencing unresolved `zoneenv2` aliases;

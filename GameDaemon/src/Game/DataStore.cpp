@@ -366,6 +366,55 @@ bool DataStore::Load(const std::wstring& dataPath) {
                 return a.nextStep < b.nextStep;
             });
         questRetiredStepDecisions_ = std::move(retiredSteps);
+
+        // Convoy validations: cases whose object is not a zone.
+        const std::regex stepFailRe("<mission-step-fail\\b[^>]*>([\\s\\S]*?)</mission-step-fail>");
+        const std::regex stepRe2("<mission-step\\s([^>]*)\\bid=\"(\\d+)\"([^>]*)>([\\s\\S]*?)</mission-step>");
+        for (const auto& shard : questShards) {
+            int questId = shard.first;
+            const std::string& xml = shard.second;
+            for (auto mi = std::sregex_iterator(xml.begin(), xml.end(), missionRe);
+                 mi != std::sregex_iterator(); ++mi) {
+                int mid = atoi((*mi)[1].str().c_str());
+                const std::string missionBody = (*mi)[2].str();
+                int ci = 0;
+                for (auto it = std::sregex_iterator(missionBody.begin(), missionBody.end(), caseRe);
+                     it != std::sregex_iterator(); ++it, ++ci) {
+                    std::string tag = "<case " + (*it)[1].str() + ">";
+                    if (questAttr(tag, "type") != "convoy-arrived") continue;
+                    std::string obj = questAttr(tag, "object2");
+                    if (obj.empty()) obj = questAttr(tag, "object");
+                    if (obj.compare(0, 5, "zone:") == 0) continue;
+                    convoyDiags_.push_back({questId, mid, ci, false});
+                }
+            }
+            for (auto si = std::sregex_iterator(xml.begin(), xml.end(), stepRe2);
+                 si != std::sregex_iterator(); ++si) {
+                int sid = atoi((*si)[2].str().c_str());
+                const std::string stepBody = (*si)[4].str();
+                for (auto fi = std::sregex_iterator(stepBody.begin(), stepBody.end(), stepFailRe);
+                     fi != std::sregex_iterator(); ++fi) {
+                    const std::string failBody = (*fi)[1].str();
+                    int ci = 0;
+                    for (auto it = std::sregex_iterator(failBody.begin(), failBody.end(), caseRe);
+                         it != std::sregex_iterator(); ++it, ++ci) {
+                        std::string tag = "<case " + (*it)[1].str() + ">";
+                        if (questAttr(tag, "type") != "convoy-failed") continue;
+                        std::string obj = questAttr(tag, "object2");
+                        if (obj.empty()) obj = questAttr(tag, "object");
+                        if (obj.compare(0, 5, "zone:") == 0) continue;
+                        convoyDiags_.push_back({questId, sid, ci, true});
+                    }
+                }
+            }
+        }
+        std::sort(convoyDiags_.begin(), convoyDiags_.end(),
+            [](const ConvoyDiag& a, const ConvoyDiag& b) {
+                if (a.quest != b.quest) return a.quest < b.quest;
+                if (a.failed != b.failed) return !a.failed;
+                if (a.step != b.step) return a.step < b.step;
+                return a.caseIndex < b.caseIndex;
+            });
     }
 
     // --- GeoWorld.cpp,2502 "construct cube": derived from each zone's sector
