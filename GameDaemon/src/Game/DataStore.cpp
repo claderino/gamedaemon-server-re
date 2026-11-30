@@ -46,6 +46,14 @@ bool DataStore::GetQuestCaseDecision(int quest, int mission, int caseIndex,
     return !out.empty();
 }
 
+bool DataStore::GetQuestCaseFailDecision(int quest, int mission, int caseIndex,
+                                         std::wstring& out) const {
+    auto it = questCaseFailDecisions_.find({quest, mission, caseIndex});
+    if (it == questCaseFailDecisions_.end()) return false;
+    out = it->second;
+    return !out.empty();
+}
+
 bool DataStore::IsValidEnv2Alias(const std::wstring& alias) const {
     std::string narrow(alias.begin(), alias.end());
     std::transform(narrow.begin(), narrow.end(), narrow.begin(), ::tolower);
@@ -250,6 +258,8 @@ bool DataStore::Load(const std::wstring& dataPath) {
                         std::string obj = questAttr("<case " + tag + ">", "object2");
                         if (obj.empty()) obj = questAttr("<case " + tag + ">", "object");
                         questCaseObjects_[{questId, missionId, caseIndex}] = Utf8ToWide(obj);
+                        questCaseFailDecisions_[{questId, missionId, caseIndex}] =
+                            Utf8ToWide(failDecision);
                     }
                     if (!decision.empty() || !failDecision.empty()) {
                         std::string pb = questAttr("<case " + tag + ">", "party-broadcast");

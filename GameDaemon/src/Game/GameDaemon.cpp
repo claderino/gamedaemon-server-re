@@ -442,6 +442,17 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitFailDecision = [&](const wchar_t* text) {
+        int quest = afterInt(text, L"quest:");
+        int mission = afterInt(text, L"mission:");
+        int caseIndex = afterInt(text, L"caseindex:");
+        std::wstring dec;
+        if (!data_.GetQuestCaseFailDecision(quest, mission, caseIndex, dec)) return;
+        LOGPLAIN(0, L"DataManager.cpp", 4178,
+                 L"[datamanager], insertQuest, failed to find fail-quest-decision, mission, "
+                 L"quest:%d, mission:%d, caseindex:%d, fail-quest-decision:%s",
+                 quest, mission, caseIndex, dec.c_str());
+    };
     size_t iRespawnDiag = 0;
     auto emitRespawnDiag = [&]() {
         const auto& v = data_.RespawnDiags();
@@ -742,6 +753,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 4178 && wcswcs(r.text, L"failed to find fail-quest-decision")) {
+            emitFailDecision(r.text);
             continue;
         }
         if (r.line == 11836 && wcswcs(r.text, L"MUST not define")) {
