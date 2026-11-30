@@ -442,6 +442,14 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iRespawnDiag = 0;
+    auto emitRespawnDiag = [&]() {
+        const auto& v = data_.RespawnDiags();
+        if (iRespawnDiag < v.size())
+            LOGPLAIN(0, L"DataManager.cpp", 11836,
+                     L"[zone data], does not define <respawn/>. respawn-zone is defined. "
+                     L"so <respawn/> MUST not define., zone:%d", v[iRespawnDiag++].zone);
+    };
     size_t iDungeonInvalid = 0, iCaveInvalid = 0, iMsgNotFound = 0;
     auto emitDungeonInvalid = [&]() {
         const auto& v = data_.DungeonInvalidZoneType();
@@ -734,6 +742,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 11836 && wcswcs(r.text, L"MUST not define")) {
+            emitRespawnDiag();
             continue;
         }
         if (r.line == 9872 && wcswcs(r.text, L"invalid zone-type")) {

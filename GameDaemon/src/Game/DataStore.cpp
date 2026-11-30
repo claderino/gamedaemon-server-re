@@ -487,6 +487,59 @@ bool DataStore::Load(const std::wstring& dataPath) {
             [](const SimpleZoneDiag& a, const SimpleZoneDiag& b) { return a.zone < b.zone; });
     }
 
+    // --- DataManager.cpp,11836: zones that define neither a <respawn/> element
+    // nor a resolvable respawn-zone reference and are not referenced by any
+    // respawn record (the original's runtime flag array).
+    {
+        std::set<std::string> respawnAliases;
+        std::set<int> flaggedZones;
+        fs::path zoneRoot = fs::path(dataPath) / "zone";
+        for (const auto& dir : fs::directory_iterator(zoneRoot, ec)) {
+            if (!dir.is_directory(ec)) continue;
+            for (const auto& file : fs::directory_iterator(dir.path(), ec)) {
+                std::string fn = file.path().filename().string();
+                if (fn.compare(0, 15, "zonerespawndata") != 0 ||
+                    fn.substr(fn.size() - 4) != ".xml") continue;
+                std::ifstream in(file.path(), std::ios::binary);
+                if (!in) continue;
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                const std::regex aliasRe("alias=\"([^\"]+)\"");
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), aliasRe);
+                     it != std::sregex_iterator(); ++it) {
+                    std::string v = it->str(1);
+                    std::transform(v.begin(), v.end(), v.begin(), ::tolower);
+                    respawnAliases.insert(v);
+                }
+                const std::regex zoneAttr("zone=\"([0-9]+)\"");
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), zoneAttr);
+                     it != std::sregex_iterator(); ++it)
+                    flaggedZones.insert(atoi((*it)[1].str().c_str()));
+            }
+        }
+        for (const auto& dir : fs::directory_iterator(zoneRoot, ec)) {
+            if (!dir.is_directory(ec)) continue;
+            std::string name = dir.path().filename().string();
+            if (name.empty() || !std::all_of(name.begin(), name.end(), ::isdigit)) continue;
+            int zid = atoi(name.c_str());
+            for (const auto& file : fs::directory_iterator(dir.path(), ec)) {
+                std::string fn = file.path().filename().string();
+                if (fn.compare(0, 9, "zonedata.") != 0 || fn.substr(fn.size() - 4) != ".xml") continue;
+                std::ifstream in(file.path(), std::ios::binary);
+                if (!in) continue;
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                if (xml.find("<respawn") != std::string::npos) continue;
+                std::smatch rec;
+                if (!std::regex_search(xml, rec, recordRe)) continue;
+                std::string rp = Attr(rec.str(), "respawn");
+                std::transform(rp.begin(), rp.end(), rp.begin(), ::tolower);
+                bool resolvable = !rp.empty() && respawnAliases.count(rp);
+                if (!resolvable && !flaggedZones.count(zid)) respawnDiags_.push_back({zid});
+            }
+        }
+        std::sort(respawnDiags_.begin(), respawnDiags_.end(),
+            [](const SimpleZoneDiag& a, const SimpleZoneDiag& b) { return a.zone < b.zone; });
+    }
+
     // --- invalid zone-type for dungeons (none) and caves (persistent), and
     // message-district zone ids that do not resolve.
     {
