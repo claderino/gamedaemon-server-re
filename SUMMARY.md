@@ -76,10 +76,12 @@ tree referenced by `data-path`; it is **not** copied into git (see `release/data
 * Peer wire differentials against the original daemon on offset ports:
   cache **4/4 distinct frames**, lobby **3/3 distinct frames**, arena hello
   **byte-identical** after normalizing only the configured test ports.
-* **1,988 data diagnostics are now derived from the real XML data**: 1,986 as
-  above, plus `11659` (dungeon with unresolvable quest reference) and `11673`
-  (instant zone with unresolvable reentrance pcspawn). Only a handful of
-  constant-text records in this log segment remain replayed.
+* **Every data diagnostic in the verified startup log is now derived from real
+  XML**: the final families (`3709`, `4058`, `5467`, `5480`, `11659`, `11673`)
+  are computed from quest cases and zone tables. A precise count against the
+  oracle log shows **0 replayed DataManager/GeoWorld records remain**; the
+  remaining 18 startup mismatches are config-key drift and peer connect ordering,
+  not data diagnostics.
 * Four production listeners reproduced on private offset ports; only test ports
   were bound. All three production GameDaemon PIDs and their ports stayed alive.
 

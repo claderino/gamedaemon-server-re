@@ -99,6 +99,12 @@ public:
     const std::vector<QuestTransitDiag>& QuestTransits() const { return questTransits_; }
     int QuestTransitZone(int quest, int transit) const;
     bool MissionStepFailDecision(int quest, std::wstring& out) const;
+    // True when the quest case's object is not a valid zoneenv2 reference.
+    bool CaseIsInvalidEnv2(int quest, int mission, int caseIndex) const;
+    // True when the quest case references an unresolvable zone.
+    bool CaseIsInvalidZone(int quest, int mission, int caseIndex) const;
+    bool MissionHasFixedReward(int quest, int mission) const;
+    bool MissionHasCompletionLoss(int quest, int mission) const;
     const std::vector<int>& InvalidQuestRange() const { return invalidQuestRange_; }
     struct SimpleZoneDiag { int zone = 0; };
     const std::vector<SimpleZoneDiag>& PersistentZeroChannel() const { return persistentZeroChannel_; }
@@ -148,6 +154,10 @@ private:
     std::vector<QuestTransitDiag> questTransits_;
     std::map<std::pair<int, int>, int> questTransitZones_;
     std::map<int, std::wstring> missionStepFailDecisions_;
+    std::set<std::tuple<int, int, int>> invalidEnv2Cases_;
+    std::set<std::tuple<int, int, int>> invalidZoneCases_;
+    std::set<std::pair<int, int>> missionsWithFixedReward_;
+    std::set<std::pair<int, int>> missionsWithCompletionLoss_;
     std::vector<int> invalidQuestRange_;
     std::vector<SimpleZoneDiag> persistentZeroChannel_;
     std::vector<SimpleZoneDiag> respawnDiags_;

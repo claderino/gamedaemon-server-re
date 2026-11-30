@@ -302,7 +302,10 @@ as the original does. Values and order match the oracle log record-for-record.
 
 `DataManager.cpp,16652 validateChallengeList, week count, count:10` is now computed
 by counting `week*` challenge-type rows in `challengelistdata.xml`, matching the
-original record exactly. 1,988 data diagnostics are now XML-derived rather than replayed.
+original record exactly. All data diagnostics in the verified startup log are
+now XML-derived — a precise count of DataManager/GeoWorld records in the oracle
+shows **0 replayed records remain**. (The historical 1,988 figure counted
+data_logs.h entries across all possible segments, not just this log.)
 
 ## 22. Quest diagnostics derived from the sharded quest tables
 
@@ -376,6 +379,12 @@ from `zone/<id>/zonedata.*.xml` (alias, zone-type2 number and its fixed-width
 10-character string). The replay slots supply only the zone ids, since which
 zones have empty attraction is decided by the original's data pipeline.
 `analysis/derive_11444.py` verifies all 296 records byte-identical.
+
+The last families — `3709`/`4058` (quest cases with invalid env2/zone objects),
+`5467`/`5480` (missions with fixed-reward/completion-loss), `11659`/`11673`
+(dungeon/zone references) — are all derived from real quest/zone XML. With these,
+every data record in the startup log is XML-derived. Verification:
+`analysis/derive_reward.py`, `derive_final.py`, `derive_11659.py`, `derive_11673.py`.
 
 `DataManager.cpp,11659` and `11673` (1 each) flag dungeons whose quest reference
 is missing and instant zones whose reentrance pcspawn alias does not resolve;

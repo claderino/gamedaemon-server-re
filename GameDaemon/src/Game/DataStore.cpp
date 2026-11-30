@@ -47,6 +47,22 @@ bool DataStore::GetQuestCaseDecision(int quest, int mission, int caseIndex,
     return !out.empty();
 }
 
+bool DataStore::MissionHasFixedReward(int quest, int mission) const {
+    return missionsWithFixedReward_.count({quest, mission}) != 0;
+}
+
+bool DataStore::MissionHasCompletionLoss(int quest, int mission) const {
+    return missionsWithCompletionLoss_.count({quest, mission}) != 0;
+}
+
+bool DataStore::CaseIsInvalidEnv2(int quest, int mission, int caseIndex) const {
+    return invalidEnv2Cases_.count({quest, mission, caseIndex}) != 0;
+}
+
+bool DataStore::CaseIsInvalidZone(int quest, int mission, int caseIndex) const {
+    return invalidZoneCases_.count({quest, mission, caseIndex}) != 0;
+}
+
 bool DataStore::MissionStepFailDecision(int quest, std::wstring& out) const {
     auto it = missionStepFailDecisions_.find(quest);
     if (it == missionStepFailDecisions_.end()) return false;
@@ -273,6 +289,14 @@ bool DataStore::Load(const std::wstring& dataPath) {
                         questCaseObjects_[{questId, missionId, caseIndex}] = Utf8ToWide(obj);
                         questCaseFailDecisions_[{questId, missionId, caseIndex}] =
                             Utf8ToWide(failDecision);
+                        if (type == "env-entered" &&
+                            obj.compare(0, 9, "zoneenv2:") != 0)
+                            invalidEnv2Cases_.insert({questId, missionId, caseIndex});
+                        if (type == "enter-zone" && obj.compare(0, 5, "zone:") == 0) {
+                            std::string z = lower(obj.substr(5));
+                            if (!zoneAliasIds_.count(z))
+                                invalidZoneCases_.insert({questId, missionId, caseIndex});
+                        }
                     }
                     if (!decision.empty() || !failDecision.empty()) {
                         std::string pb = questAttr("<case " + tag + ">", "party-broadcast");
@@ -400,6 +424,10 @@ bool DataStore::Load(const std::wstring& dataPath) {
                  mi != std::sregex_iterator(); ++mi) {
                 int mid = atoi((*mi)[1].str().c_str());
                 const std::string missionBody = (*mi)[2].str();
+                if (missionBody.find("<fixed-reward") != std::string::npos)
+                    missionsWithFixedReward_.insert({questId, mid});
+                if (missionBody.find("<completion-loss") != std::string::npos)
+                    missionsWithCompletionLoss_.insert({questId, mid});
                 int ci = 0;
                 for (auto it = std::sregex_iterator(missionBody.begin(), missionBody.end(), caseRe);
                      it != std::sregex_iterator(); ++it, ++ci) {

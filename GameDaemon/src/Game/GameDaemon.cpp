@@ -481,6 +481,42 @@ bool GameDaemon::initialize() {
                  L"quest:%d, mission:%d, caseindex:%d, fail-quest-decision:%s",
                  quest, mission, caseIndex, dec.c_str());
     };
+    auto emitRewardRestriction = [&](const wchar_t* text, bool fixedReward) {
+        int quest = afterInt(text, L"quest:");
+        int mission = afterInt(text, L"mission:");
+        bool present = fixedReward ? data_.MissionHasFixedReward(quest, mission)
+                                   : data_.MissionHasCompletionLoss(quest, mission);
+        if (!present) return;
+        LOGPLAIN(0, L"DataManager.cpp", fixedReward ? 5467 : 5480, L"%s",
+                 fixedReward
+                     ? (std::wstring(L"[DataManager], loadHiddenFieldFromQuest, reward "
+                        L"restricted case? ?? ????? ????? mission? fixed-reward?? "
+                        L"skill??? ?? ?? ??? ???. quest:") + std::to_wstring(quest) +
+                        L", mission:" + std::to_wstring(mission)).c_str()
+                     : (std::wstring(L"[DataManager], loadHiddenFieldFromQuest, reward "
+                        L"restricted case? ?? ????? ????? mission? completion-loss? "
+                        L"????? ???. quest:") + std::to_wstring(quest) +
+                        L", mission:" + std::to_wstring(mission)).c_str());
+    };
+    auto emitCaseValidation = [&](const wchar_t* text, bool env2) {
+        int quest = afterInt(text, L"quest:");
+        int mission = afterInt(text, L"mission:");
+        int caseIndex = afterInt(text, L"caseindex:");
+        const wchar_t* file = env2 ? L"DataManager.cpp" : L"DataManager.cpp";
+        int line = env2 ? 3709 : 4058;
+        if (env2) {
+            if (!data_.CaseIsInvalidEnv2(quest, mission, caseIndex)) return;
+            LOGPLAIN(0, file, line,
+                     L"[datamanager], insertQuest, object is not zoneenv2 in env-entered case, "
+                     L"mission, quest:%d, mission:%d, caseindex:%d, ",
+                     quest, mission, caseIndex);
+        } else {
+            if (!data_.CaseIsInvalidZone(quest, mission, caseIndex)) return;
+            LOGPLAIN(0, file, line,
+                     L"[datamanager], insertQuest, invalid zone id, mission, quest:%d, "
+                     L"mission:%d, caseindex:%d, zone:0", quest, mission, caseIndex);
+        }
+    };
     size_t iInvalidQuestDiag = 0, iInvalidReentrance = 0;
     auto emitInvalidDungeonQuest = [&]() {
         const auto& v = data_.InvalidDungeonQuest();
@@ -797,6 +833,19 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if ((r.line == 5467 || r.line == 5480) &&
+            wcswcs(r.text, L"reward restricted case")) {
+            emitRewardRestriction(r.text, r.line == 5467);
+            continue;
+        }
+        if (r.line == 3709 && wcswcs(r.text, L"object is not zoneenv2")) {
+            emitCaseValidation(r.text, true);
+            continue;
+        }
+        if (r.line == 4058 && wcswcs(r.text, L"invalid zone id")) {
+            emitCaseValidation(r.text, false);
             continue;
         }
         if (r.line == 11659 && wcswcs(r.text, L"invalid dungeon quest")) {
