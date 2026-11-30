@@ -487,6 +487,64 @@ bool DataStore::Load(const std::wstring& dataPath) {
             [](const SimpleZoneDiag& a, const SimpleZoneDiag& b) { return a.zone < b.zone; });
     }
 
+    // --- invalid zone-type for dungeons (none) and caves (persistent), and
+    // message-district zone ids that do not resolve.
+    {
+        auto exactAttr = [](const std::string& tag, const char* name) -> std::string {
+            std::string needle = std::string(" ") + name + "=\"";
+            size_t p = tag.find(needle);
+            if (p == std::string::npos) return "";
+            p += needle.size();
+            size_t e = tag.find('"', p);
+            return e == std::string::npos ? "" : tag.substr(p, e - p);
+        };
+        auto zoneIdOf = [&](const std::string& value) -> int {
+            std::string v = value;
+            std::transform(v.begin(), v.end(), v.begin(), ::tolower);
+            if (!v.empty() && std::all_of(v.begin(), v.end(), ::isdigit)) return atoi(v.c_str());
+            auto it = zoneAliasIds_.find(v);
+            return it == zoneAliasIds_.end() ? 0 : it->second;
+        };
+        auto zoneTypeOf = [&](int zid) -> int {
+            auto it = zoneDetails_.find(zid);
+            return it == zoneDetails_.end() ? -1 : it->second.type2;
+        };
+        for (const char* name : {"dungeondata.xml", "cavedata.xml"}) {
+            std::ifstream in(fs::path(dataPath) / name, std::ios::binary);
+            if (!in) continue;
+            std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                 it != std::sregex_iterator(); ++it) {
+                const std::string line = it->str();
+                int id = atoi(exactAttr(line, "id").c_str());
+                int zid = zoneIdOf(exactAttr(line, "zone-1"));
+                int ty = zoneTypeOf(zid);
+                if (ty == 0 && std::string(name) == "dungeondata.xml")
+                    dungeonInvalidZoneType_.push_back({id, zid});
+                if (ty == 1 && std::string(name) == "cavedata.xml")
+                    caveInvalidZoneType_.push_back({id, zid});
+            }
+        }
+        {
+            std::ifstream in(fs::path(dataPath) / "messagebyitemdistrictdata.xml", std::ios::binary);
+            if (in) {
+                std::string xml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                const std::regex zoneAttr("zone[0-9]+-([0-9]+)=\"([0-9]+)\"");
+                for (auto it = std::sregex_iterator(xml.begin(), xml.end(), recordRe);
+                     it != std::sregex_iterator(); ++it) {
+                    const std::string line = it->str();
+                    int key = atoi(Attr(line, "id").c_str());
+                    for (auto zi = std::sregex_iterator(line.begin(), line.end(), zoneAttr);
+                         zi != std::sregex_iterator(); ++zi) {
+                        int zid = atoi((*zi)[2].str().c_str());
+                        if (zoneDetails_.count(zid)) continue;
+                        messageNotFound_.push_back({key, atoi((*zi)[1].str().c_str()), zid});
+                    }
+                }
+            }
+        }
+    }
+
     // --- DataManager.cpp,4318: quest transits whose zone alias does not resolve.
     // Some quest shards carry trailing garbage after the alias; the original
     // resolves the ASCII prefix, so match on that.

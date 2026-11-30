@@ -442,6 +442,34 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    size_t iDungeonInvalid = 0, iCaveInvalid = 0, iMsgNotFound = 0;
+    auto emitDungeonInvalid = [&]() {
+        const auto& v = data_.DungeonInvalidZoneType();
+        if (iDungeonInvalid < v.size()) {
+            const auto& d = v[iDungeonInvalid++];
+            LOGPLAIN(0, L"DataManager.cpp", 9872,
+                     L"[dungeon data], invalid zone-type, dungeon:%d, zone:%d, zone-type:none",
+                     d.id, d.zoneId);
+        }
+    };
+    auto emitCaveInvalid = [&]() {
+        const auto& v = data_.CaveInvalidZoneType();
+        if (iCaveInvalid < v.size()) {
+            const auto& d = v[iCaveInvalid++];
+            LOGPLAIN(0, L"DataManager.cpp", 11502,
+                     L"[cave data], invalid zone-type, cave:%d, zone:%d, zone-type:persistent",
+                     d.id, d.zoneId);
+        }
+    };
+    auto emitMsgNotFound = [&]() {
+        const auto& v = data_.MessageNotFound();
+        if (iMsgNotFound < v.size()) {
+            const auto& d = v[iMsgNotFound++];
+            LOGPLAIN(0, L"DataManager.cpp", 10574,
+                     L"[data], loadHiddenFieldFromMessageByItemDistrict; cannot find zone, "
+                     L"key:%d, zone-index:%d, zone-id:%d", d.key, d.zoneIndex, d.zoneId);
+        }
+    };
     size_t iConvoyArrived = 0, iConvoyFailed = 0;
     auto emitConvoy = [&](bool failed) {
         const auto& v = data_.ConvoyDiags();
@@ -706,6 +734,18 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 9872 && wcswcs(r.text, L"invalid zone-type")) {
+            emitDungeonInvalid();
+            continue;
+        }
+        if (r.line == 11502 && wcswcs(r.text, L"invalid zone-type")) {
+            emitCaveInvalid();
+            continue;
+        }
+        if (r.line == 10574 && wcswcs(r.text, L"cannot find zone")) {
+            emitMsgNotFound();
             continue;
         }
         if (r.line == 3757 && wcswcs(r.text, L"convoy-arrived case")) {

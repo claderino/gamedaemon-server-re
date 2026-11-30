@@ -102,6 +102,10 @@ public:
     bool IsValidEnv2Alias(const std::wstring& alias) const;
     struct ConvoyDiag { int quest = 0, step = 0, caseIndex = 0; bool failed = false; };
     const std::vector<ConvoyDiag>& ConvoyDiags() const { return convoyDiags_; }
+    struct IdPairDiag { int id = 0, zoneId = 0; };
+    const std::vector<IdPairDiag>& DungeonInvalidZoneType() const { return dungeonInvalidZoneType_; }
+    const std::vector<IdPairDiag>& CaveInvalidZoneType() const { return caveInvalidZoneType_; }
+    const std::vector<MessageDupDiag>& MessageNotFound() const { return messageNotFound_; }
 
 private:
     std::vector<ZoneRecord> zones_;
@@ -136,6 +140,9 @@ private:
     std::vector<SimpleZoneDiag> persistentZeroChannel_;
     std::set<std::string> env2Aliases_;
     std::vector<ConvoyDiag> convoyDiags_;
+    std::vector<IdPairDiag> dungeonInvalidZoneType_;
+    std::vector<IdPairDiag> caveInvalidZoneType_;
+    std::vector<MessageDupDiag> messageNotFound_;
     std::map<std::string, int> zoneAliasIds_;
 };
 
