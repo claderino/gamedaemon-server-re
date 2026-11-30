@@ -46,6 +46,14 @@ bool DataStore::GetQuestCaseDecision(int quest, int mission, int caseIndex,
     return !out.empty();
 }
 
+bool DataStore::GetQuestCaseObject(int quest, int mission, int caseIndex,
+                                   std::wstring& out) const {
+    auto it = questCaseObjects_.find({quest, mission, caseIndex});
+    if (it == questCaseObjects_.end()) return false;
+    out = it->second;
+    return !out.empty();
+}
+
 bool DataStore::Load(const std::wstring& dataPath) {
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -227,6 +235,11 @@ bool DataStore::Load(const std::wstring& dataPath) {
                     std::string decision = questAttr("<case " + tag + ">", "quest-decision");
                     std::string failDecision = questAttr("<case " + tag + ">", "fail-quest-decision");
                     questCaseDecisions_[{questId, missionId}].push_back(Utf8ToWide(decision));
+                    {
+                        std::string obj = questAttr("<case " + tag + ">", "object2");
+                        if (obj.empty()) obj = questAttr("<case " + tag + ">", "object");
+                        questCaseObjects_[{questId, missionId, caseIndex}] = Utf8ToWide(obj);
+                    }
                     if (!decision.empty() || !failDecision.empty()) {
                         std::string pb = questAttr("<case " + tag + ">", "party-broadcast");
                         if (pb == "y") {

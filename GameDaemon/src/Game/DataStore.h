@@ -4,6 +4,7 @@
 #pragma once
 #include <map>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace gamed {
@@ -73,6 +74,7 @@ public:
     bool GetZoneDetail(int id, ZoneDetail& out) const;
     // Quest-decision aliases by (quest, mission), in case order.
     bool GetQuestCaseDecision(int quest, int mission, int caseIndex, std::wstring& out) const;
+    bool GetQuestCaseObject(int quest, int mission, int caseIndex, std::wstring& out) const;
     struct ZonePositionDiag {
         int zone = 0, envId = 0, xmin = 0, ymin = 0, xmax = 0, ymax = 0;
     };
@@ -110,6 +112,7 @@ private:
     std::vector<Env2SpawnDiag> env2SpawnDiags_;
     std::map<int, ZoneDetail> zoneDetails_;
     std::map<std::pair<int, int>, std::vector<std::wstring>> questCaseDecisions_;
+    std::map<std::tuple<int, int, int>, std::wstring> questCaseObjects_;
     std::vector<ZonePositionDiag> zonePositionDiags_;
     std::vector<std::wstring> itemUsableGroups_;
     std::vector<RatingScoreGroup> ratingScoreGroups_;

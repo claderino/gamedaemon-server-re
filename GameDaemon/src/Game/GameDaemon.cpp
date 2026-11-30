@@ -442,6 +442,17 @@ bool GameDaemon::initialize() {
         }
     };
     size_t iQuestRetired = 0;
+    auto emitLootBroadcast = [&](const wchar_t* text) {
+        int quest = afterInt(text, L"quest:");
+        int mission = afterInt(text, L"mission:");
+        int caseIndex = afterInt(text, L"caseindex:");
+        std::wstring obj;
+        if (!data_.GetQuestCaseObject(quest, mission, caseIndex, obj)) return;
+        LOGPLAIN(0, L"DataManager.cpp", 3413,
+                 L"[datamanager], insertQuest, invalid questcase party-broadcast value "
+                 L"in loot case, mission, quest:%d, mission:%d, caseindex:%d, %s",
+                 quest, mission, caseIndex, obj.c_str());
+    };
     size_t iRaidStep = 0, iRaidKey = 0;
     auto emitRaidStep = [&]() {
         const auto& v = data_.RaidSteps();
@@ -621,6 +632,10 @@ bool GameDaemon::initialize() {
         }
         if (r.line == 4189 && wcswcs(r.text, L"cannot be set for party-broadcast case")) {
             emitQuestPartyBroadcast(r.text);
+            continue;
+        }
+        if (r.line == 3413 && wcswcs(r.text, L"party-broadcast value in loot case")) {
+            emitLootBroadcast(r.text);
             continue;
         }
         if (r.line == 10049 && wcswcs(r.text, L"dungeonId:")) {
